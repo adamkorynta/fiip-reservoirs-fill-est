@@ -35,7 +35,6 @@ export function FlowTable({ row, dir, setOverride }: Props) {
             <tr key={tv.term.key}>
               <td>
                 {tv.term.label}
-                {tv.term.note && <div className="small text-body-secondary">{tv.term.note}</div>}
               </td>
               <td className="text-end">
                 <input

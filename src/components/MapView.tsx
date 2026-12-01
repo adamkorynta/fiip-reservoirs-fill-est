@@ -80,7 +80,7 @@ export function MapView({ rows, setOverride }: Props) {
         ) : (
           <div className="text-body-secondary text-center mt-5">
             <p className="fs-5 mb-1">Select a reservoir</p>
-            <p className="small">Click a node on the map to see its storage, water balance, and notes.</p>
+            <p className="small">Click a node on the map to see its storage and water balance.</p>
           </div>
         )}
       </aside>

@@ -7,4 +7,4 @@ createServer(async (req, res) => {
   const out = await worker.fetch(request, {})
   res.writeHead(out.status, Object.fromEntries(out.headers))
   res.end(Buffer.from(await out.arrayBuffer()))
-}).listen(8787, () => console.log('AQUARIUS proxy on http://localhost:8787'))
+}).listen(8787, () => console.log('Web Portal proxy on http://localhost:8787'))

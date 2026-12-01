@@ -1,6 +1,6 @@
-# AQUARIUS proxy (Cloudflare Worker)
+# Web Portal proxy (Cloudflare Worker)
 
-The CSKT AQUARIUS Web Portal sends no CORS headers and gates access behind a "Provisional Data Disclaimer"
+The CSKT Web Portal sends no CORS headers and gates access behind a "Provisional Data Disclaimer"
 session cookie, so the GitHub Pages app cannot call it directly. This Worker acknowledges the disclaimer and
 forwards **only** `GET /chart?dataset=<id>&interval=Latest` or `...&interval=Custom&date=YYYY-MM-DD&endDate=YYYY-MM-DD`,
 adding CORS headers for the origins in `ALLOWED_ORIGINS` (`wrangler.toml`). It stores nothing.

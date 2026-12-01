@@ -26,7 +26,7 @@ jobs:
       - run: npm ci
       - run: npm run build
         env:
-          # URL of the deployed AQUARIUS proxy worker (repository variable AQUARIUS_API).
+          # URL of the deployed Web Portal proxy worker (repository variable AQUARIUS_API).
           VITE_AQUARIUS_API: ${{ vars.AQUARIUS_API }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

@@ -43,6 +43,6 @@ main { min-height: 0; }
 /* Dim stale numbers while a new date or refresh is loading. */
 main.is-loading { opacity: .45; pointer-events: none; transition: opacity .15s; }
 
-/* Inflow and outflow tables share the same full column width; long labels and notes wrap. */
+/* Inflow and outflow tables share the same full column width; long labels wrap. */
 .flow-table { width: 100%; table-layout: fixed; }
 .summary-table .flow-table th, .summary-table .flow-table td { white-space: normal; overflow-wrap: anywhere; }

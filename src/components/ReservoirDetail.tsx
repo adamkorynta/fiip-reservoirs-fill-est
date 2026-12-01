@@ -85,16 +85,9 @@ export function ReservoirDetail({ row, setOverride }: Props) {
           <dd className="col-6 text-end">{fmt(r.maxAf, 1)} Ac-Ft</dd>
           <dt className="col-6">Min volume</dt>
           <dd className="col-6 text-end">{fmt(r.minAf, 1)} Ac-Ft</dd>
-          <dt className="col-6">AQUARIUS station</dt>
+          <dt className="col-6">Web Portal station</dt>
           <dd className="col-6 text-end">{r.stationId}</dd>
         </dl>
-
-        {r.notes && (
-          <>
-            <h3 className="section-title">Notes</h3>
-            <p className="small mb-0">{r.notes}</p>
-          </>
-        )}
       </section>
 
       <section className="detail-col">

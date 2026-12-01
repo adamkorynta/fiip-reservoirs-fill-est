@@ -77,7 +77,7 @@ export default function App() {
           <button type="button" className="btn btn-outline-secondary btn-sm" onClick={refresh} disabled={loading}>
             Refresh
           </button>
-          <span>{loading ? 'Loading from AQUARIUS…' : data ? (date ? `Daily values for ${date}` : `Live data as of ${fmtTime(data.generatedAt)}`) : ''}</span>
+          <span>{loading ? 'Loading from the Web Portal…' : data ? (date ? `Daily values for ${date}` : `Live data as of ${fmtTime(data.generatedAt)}`) : ''}</span>
           {hasOverrides && (
             <button type="button" className="btn btn-outline-secondary btn-sm" onClick={clearOverrides}>
               Reset manual inputs

@@ -1,4 +1,4 @@
-/** One AQUARIUS time-series value. `t` is ISO-8601 UTC. */
+/** One Web Portal time-series value. `t` is ISO-8601 UTC. */
 export interface Point {
   t: string
   v: number
@@ -16,7 +16,7 @@ export interface SeriesSnapshot {
 export interface LatestData {
   /** The moment the values describe: now for live data, the end of the chosen day otherwise. */
   generatedAt: string
-  /** Keyed by AQUARIUS dataset IDNumber (as string). */
+  /** Keyed by Web Portal dataset IDNumber (as string). */
   series: Record<string, SeriesSnapshot>
 }
 
@@ -24,27 +24,25 @@ export interface LatestData {
 export interface FlowTerm {
   key: string
   label: string
-  /** AQUARIUS dataset (discharge, cfs). When absent the term is manual-only. */
+  /** Web Portal dataset (discharge, cfs). When absent the term is manual-only. */
   datasetId?: number
   /** Multiplier applied to the gauge value (e.g. Dry Lake Cr = 70 % of Mission Cr). */
   factor?: number
   /** +1 adds to the total, -1 subtracts (e.g. Mission DA canal is netted out). */
   sign?: 1 | -1
-  note?: string
 }
 
 export interface Reservoir {
   id: string
   name: string
-  /** AQUARIUS location identifier, e.g. "481200". */
+  /** Web Portal location identifier, e.g. "481200". */
   stationId: string
   lat: number
   lon: number
-  /** AQUARIUS dataset for Total Storage (acre-ft). */
+  /** Web Portal dataset for Total Storage (acre-ft). */
   volumeDatasetId: number
   maxAf: number
   minAf: number
   inflow: FlowTerm[]
   outflow: FlowTerm[]
-  notes?: string
 }

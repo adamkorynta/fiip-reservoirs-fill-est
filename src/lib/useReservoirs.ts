@@ -19,8 +19,8 @@ function loadOverrides(): Overrides {
 }
 
 /**
- * Reservoir rows computed from live AQUARIUS data. `date` is a local YYYY-MM-DD for a past day,
- * or null for the latest readings. Every change of date re-queries AQUARIUS.
+ * Reservoir rows computed from live Web Portal data. `date` is a local YYYY-MM-DD for a past day,
+ * or null for the latest readings. Every change of date re-queries Web Portal.
  */
 export function useReservoirs(date: string | null) {
   const [data, setData] = useState<LatestData | null>(null)
@@ -38,7 +38,7 @@ export function useReservoirs(date: string | null) {
       .catch((e: Error) => {
         if (cancelled) return
         setData(null)
-        setError(`Could not load data from AQUARIUS (${e.message}). Gauge values are unavailable.`)
+        setError(`Could not load data from the Web Portal (${e.message}). Gauge values are unavailable.`)
       })
       .finally(() => !cancelled && setLoading(false))
     return () => {

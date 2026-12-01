@@ -1,7 +1,7 @@
 import { RESERVOIRS } from '../config/reservoirs.ts'
 import type { LatestData, SeriesSnapshot } from '../types.ts'
 
-/** Base URL of the CORS proxy in front of the CSKT AQUARIUS portal (see worker/). */
+/** Base URL of the CORS proxy in front of the CSKT Web Portal (see worker/). */
 const API = (import.meta.env.VITE_AQUARIUS_API as string | undefined)?.replace(/\/$/, '')
 const DAY_MS = 864e5
 const CONCURRENCY = 6
@@ -83,13 +83,13 @@ async function pool<T>(items: number[], work: (id: number) => Promise<T>): Promi
       }
     }),
   )
-  if (failures === items.length) throw new Error('every AQUARIUS request failed')
+  if (failures === items.length) throw new Error('every Web Portal request failed')
   return out
 }
 
-/** Live data from AQUARIUS for `date` (local YYYY-MM-DD), or the latest readings when omitted. */
+/** Live data from Web Portal for `date` (local YYYY-MM-DD), or the latest readings when omitted. */
 export async function loadData(date?: string): Promise<LatestData> {
-  if (!API) throw new Error('AQUARIUS proxy is not configured (VITE_AQUARIUS_API)')
+  if (!API) throw new Error('Web Portal proxy is not configured (VITE_AQUARIUS_API)')
   const { all, volumes } = datasetIds()
   const results = await pool(all, (id) => (date ? dayFor(id, volumes.has(id), date) : latestFor(id)))
   const series: LatestData['series'] = {}

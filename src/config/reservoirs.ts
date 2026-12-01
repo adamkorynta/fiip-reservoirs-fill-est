@@ -2,8 +2,8 @@ import type { Reservoir } from '../types.ts'
 
 /**
  * Reservoir definitions, derived from Reservoirs_fill_est_072926_V2.1.xlsx.
- * - Coordinates come from the CSKT AQUARIUS Web Portal map layer.
- * - `datasetId` values are AQUARIUS dataset IDNumbers on cskt.aquaticinformatics.net.
+ * - Coordinates come from the CSKT Web Portal map layer.
+ * - `datasetId` values are Web Portal dataset IDNumbers on cskt.aquaticinformatics.net.
  * - Terms without a `datasetId` have no gauge and are manual estimates (editable in the UI).
  */
 export const RESERVOIRS: Reservoir[] = [
@@ -18,7 +18,6 @@ export const RESERVOIRS: Reservoir[] = [
     minAf: 0,
     inflow: [{ key: 'placid', label: 'Placid Cnl abv Black Lake', datasetId: 1061 }],
     outflow: [{ key: 'dam', label: 'Dam outflow (est.)' }],
-    notes: 'Placid Canal inflow/outflow can be split between Upper and Lower Jocko Reservoirs.',
   },
   {
     id: 'lower-jocko',
@@ -32,9 +31,8 @@ export const RESERVOIRS: Reservoir[] = [
     inflow: [{ key: 'placid', label: 'Placid Cnl abv Black Lake', datasetId: 1061 }],
     outflow: [
       { key: 'tabor-feeder', label: 'Tabor Feeder Cnl bl M.Fk Jocko', datasetId: 1096 },
-      { key: 'mf-jocko', label: 'M.Fk Jocko bl Tabor Feeder', datasetId: 1045, note: 'Actual flow reported as 81 cfs; the gauge differs from the dam release by about 66 %.' },
+      { key: 'mf-jocko', label: 'M.Fk Jocko bl Tabor Feeder', datasetId: 1045 },
     ],
-    notes: 'Placid Canal inflow/outflow can be split between Upper and Lower Jocko Reservoirs. Gauge difference from dam release is about 66 %.',
   },
   {
     id: 'tabor',
@@ -54,8 +52,6 @@ export const RESERVOIRS: Reservoir[] = [
       { key: 'mission-da', label: 'Mission DA Cnl', datasetId: 506 },
       { key: 'dc-2', label: 'DC-2' },
     ],
-    notes:
-      'BiOp T&C elevation/volume: up to Aug 1 (4,006 ft / 18,389 AF); Aug 1–Aug 15 (3,980 ft / 12,210.9 AF); Aug 15–Nov 15 (3,927 ft / 2,355.1 AF). Dry Lake inflow is 70 % of Mission Creek (abv Mission Reservoir) plus gaged Tabor Feeder below Twin Lakes.',
   },
   {
     id: 'mission',
@@ -72,8 +68,6 @@ export const RESERVOIRS: Reservoir[] = [
       { key: 'a-cnl', label: 'Mission A Cnl bl Reservoir', datasetId: 467 },
       { key: 'da', label: 'Mission DA Cnl (netted out)', datasetId: 506, sign: -1 },
     ],
-    notes:
-      '2026 year-round SOD restriction: El. 3405 ft (6,736.9 AF). Wet year Apr–Jun: El. 3400 ft (5,390.3 AF). Normal year Apr–Jun 20: El. 3403 ft (6,188 AF). Spill at 7,072.3 AF. Outflow = (Mission Cr bl A Cnl + Mission A Cnl bl Reservoir) − Mission DA Cnl. Numbers may not match the reservoir volume change.',
   },
   {
     id: 'mcdonald',
@@ -104,7 +98,6 @@ export const RESERVOIRS: Reservoir[] = [
       { key: 'ninepipe-feeder', label: 'Ninepipe Feeder' },
       { key: 'g-cnl', label: 'G Cnl' },
     ],
-    notes: 'Outflow estimated from headgate release into Ninepipe Feeder and G Canal.',
   },
   {
     id: 'ninepipes',
@@ -123,7 +116,6 @@ export const RESERVOIRS: Reservoir[] = [
       { key: 'b-cnl', label: 'B Cnl' },
       { key: 'd-cnl', label: 'D Cnl' },
     ],
-    notes: 'Outflow estimated from the Ninepipe headworks of B and D Canals plus P Canal.',
   },
   {
     id: 'pablo',
@@ -169,7 +161,6 @@ export const RESERVOIRS: Reservoir[] = [
     minAf: 0,
     inflow: [{ key: 'herrig', label: 'Herrig Cr inflow' }],
     outflow: [{ key: 'dam', label: 'Dam outflow (est.)' }],
-    notes: 'Daily average (annual) input of L. Bitterroot estimated at 14 cfs from reservoir fill calculations (2022–25).',
   },
   {
     id: 'hubbart',
@@ -188,7 +179,6 @@ export const RESERVOIRS: Reservoir[] = [
       { key: 'camas-a', label: 'Camas A Cnl abv Mill Cr', datasetId: 838058 },
       { key: 'lb-blw', label: 'L. Bitterroot R. bl Camas A', datasetId: 175 },
     ],
-    notes: 'L. Bitterroot inflow/outflow may be split between L. Bitterroot Reservoir and Hubbart, plus L. Bitterroot gain between reservoirs and Redmond/Briggs estimated inflow.',
   },
   {
     id: 'upper-dry',
@@ -204,7 +194,6 @@ export const RESERVOIRS: Reservoir[] = [
       { key: 'dry-fork', label: 'Dry Fork Cr' },
     ],
     outflow: [{ key: 'dam', label: 'Dam outflow (est.)' }],
-    notes: 'Inflow = gaged data from Alder site plus an estimate from Dry Fork Creek.',
   },
   {
     id: 'lower-dry',
@@ -220,7 +209,6 @@ export const RESERVOIRS: Reservoir[] = [
       { key: 'upper-dry-fork', label: 'Upper Dry Fork' },
     ],
     outflow: [{ key: 'camas-c', label: 'Camas C Cnl Headworks', datasetId: 221 }],
-    notes: 'Inflow is a user estimate from Upper Dry outflow plus Camas A (minus Camas B and C).',
   },
 ]
 

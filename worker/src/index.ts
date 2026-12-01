@@ -1,5 +1,5 @@
 /**
- * Minimal CORS proxy for the CSKT AQUARIUS Web Portal.
+ * Minimal CORS proxy for the CSKT Web Portal.
  *
  * The portal sends no CORS headers and requires acknowledging its "Provisional Data Disclaimer"
  * (a session cookie), so a browser app cannot call it directly. This worker acknowledges the
