@@ -11,7 +11,7 @@ main { min-height: 0; }
 .detail-row .reservoir-detail { max-width: 46rem; }
 .fill-bar { height: .5rem; }
 
-.section-title { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--bs-secondary-color); margin-bottom: .5rem; }
+.section-title { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; margin-bottom: .5rem; }
 .stat-tile { background: var(--bs-tertiary-bg); border-radius: .5rem; padding: .5rem .75rem; height: 100%; }
 .stat-label { font-size: .72rem; color: var(--bs-secondary-color); }
 .stat-value { font-size: 1.15rem; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -31,8 +31,8 @@ main { min-height: 0; }
 }
 
 /* Alert text for fill / drawdown days, using the spreadsheet's 7 and 14 day thresholds. */
-.summary-table td.alert-red { color: #b02a37; font-weight: 700; }
-.summary-table td.alert-yellow { color: #8a6500; font-weight: 700; }
+.summary-table td.alert-red { color: #a8283f; font-weight: 700; }
+.summary-table td.alert-yellow { color: #9d601d; font-weight: 700; }
 .column-menu { min-width: 16rem; max-height: 70vh; overflow-y: auto; right: 0; left: auto; }
 
 /* Dim stale numbers while a new date or refresh is loading. */

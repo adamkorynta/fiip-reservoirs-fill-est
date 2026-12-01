@@ -27,8 +27,11 @@ export default function App() {
 
   return (
     <div className="app">
-      <nav className="navbar bg-body-tertiary border-bottom px-3">
-        <span className="navbar-brand mb-0 h1 fs-5">Reservoir Fill Estimator</span>
+      <nav className="navbar app-header px-3">
+        <span className="navbar-brand mb-0 h1 fs-5">
+          <img className="brand-mark" src={`${import.meta.env.BASE_URL}favicon-192x192.png`} alt="" width="34" height="34" />
+          Reservoir Fill Estimator
+        </span>
         <ul className="nav nav-pills">
           {(['table', 'map'] as const).map((v) => (
             <li className="nav-item" key={v}>
@@ -38,7 +41,7 @@ export default function App() {
             </li>
           ))}
         </ul>
-        <div className="d-flex flex-wrap align-items-center gap-2 small text-body-secondary ms-lg-auto">
+        <div className="d-flex flex-wrap align-items-center gap-2 small header-tools ms-lg-auto">
           <label htmlFor="as-of" className="mb-0">
             Date
           </label>
@@ -73,7 +76,7 @@ export default function App() {
         {view === 'table' ? <SummaryTable rows={rows} setOverride={setOverride} /> : <MapView rows={rows} setOverride={setOverride} />}
       </main>
 
-      <footer className="small text-body-secondary px-3 py-2 border-top">{DISCLAIMER}</footer>
+      <footer className="app-footer small px-3 py-2">{DISCLAIMER}</footer>
     </div>
   )
 }

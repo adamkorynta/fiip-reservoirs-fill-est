@@ -131,7 +131,7 @@ export const fmtTime = (iso: string | undefined) =>
  */
 export type Alert = 'red' | 'yellow' | 'ok'
 
-export const ALERT_COLOR: Record<Alert, string> = { red: '#dc3545', yellow: '#ffc107', ok: '#63c384' }
+export const ALERT_COLOR: Record<Alert, string> = { red: '#d6455f', yellow: '#ffad1e', ok: '#00bba2' }
 
 export function pctAlert(pct: number): Alert {
   if (pct < 10 || pct > 90) return 'red'

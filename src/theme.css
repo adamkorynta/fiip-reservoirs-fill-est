@@ -1,0 +1,190 @@
+/*
+ * Theme: Bootstrap 5 overrides using the palette and typeface of cskt.org
+ * (Poppins; teal / sunrise gold / turquoise / raspberry on a pale salt background).
+ * Imported after Bootstrap so these win without touching its Sass.
+ */
+:root {
+  /* cskt.org palette */
+  --cskt-teal: #2a4c53;
+  --cskt-teal-dark: #133339;
+  --cskt-foreground: #21120b;
+  --cskt-background: #f3f8f9;
+  --cskt-salt: #c2cfd1;
+  --cskt-salt-light: #dce7e8;
+  --cskt-salt-dark: #778689;
+  --cskt-sunrise: #ffad1e;
+  --cskt-sun: #f5c56f;
+  --cskt-gold: #9d601d;
+  --cskt-raspberry: #d6455f;
+  --cskt-turquoise: #00bba2;
+  --cskt-turquoise-deep: #007a69; /* readable text-on-light variant of turquoise */
+
+  /* Bootstrap tokens */
+  --bs-font-sans-serif: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --bs-body-font-family: var(--bs-font-sans-serif);
+  --bs-body-bg: var(--cskt-background);
+  --bs-body-bg-rgb: 243, 248, 249;
+  --bs-body-color: var(--cskt-foreground);
+  --bs-body-color-rgb: 33, 18, 11;
+  --bs-secondary-color: rgba(33, 18, 11, 0.68);
+  --bs-tertiary-bg: var(--cskt-salt-light);
+  --bs-tertiary-bg-rgb: 220, 231, 232;
+  --bs-border-color: var(--cskt-salt);
+  --bs-link-color: var(--cskt-teal);
+  --bs-link-color-rgb: 42, 76, 83;
+  --bs-link-hover-color: var(--cskt-teal-dark);
+  --bs-link-hover-color-rgb: 19, 51, 57;
+  --bs-primary: var(--cskt-teal);
+  --bs-primary-rgb: 42, 76, 83;
+  --bs-success: var(--cskt-turquoise-deep);
+  --bs-success-rgb: 0, 122, 105;
+  --bs-danger: var(--cskt-raspberry);
+  --bs-danger-rgb: 214, 69, 95;
+  --bs-warning: var(--cskt-sunrise);
+  --bs-warning-rgb: 255, 173, 30;
+  --bs-focus-ring-color: rgba(0, 187, 162, 0.35);
+  --bs-border-radius: 0.6rem;
+  --bs-border-radius-sm: 0.45rem;
+}
+
+body {
+  font-weight: 400;
+}
+h1, h2, h3, h4, h5, h6, .navbar-brand, .fw-semibold, th {
+  font-weight: 600;
+}
+
+/* Header: deep teal bar with the CSKT mark */
+.app-header.navbar {
+  background: var(--cskt-teal-dark);
+  border-bottom: 3px solid var(--cskt-sunrise) !important;
+  --bs-navbar-color: rgba(255, 255, 255, 0.85);
+}
+.app-header .navbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: #fff;
+}
+.app-header .brand-mark {
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+}
+.app-header .nav-link {
+  color: rgba(255, 255, 255, 0.85);
+  border-radius: 999px;
+}
+.app-header .nav-link:hover {
+  color: #fff;
+}
+.app-header .nav-link.active {
+  background: var(--cskt-sunrise);
+  color: var(--cskt-foreground);
+}
+.app-header .header-tools,
+.app-header .header-tools label {
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+.app-header .btn-outline-secondary,
+.app-header .btn-outline-primary {
+  --bs-btn-color: #fff;
+  --bs-btn-border-color: rgba(255, 255, 255, 0.55);
+  --bs-btn-hover-color: var(--cskt-foreground);
+  --bs-btn-hover-bg: var(--cskt-sun);
+  --bs-btn-hover-border-color: var(--cskt-sun);
+  --bs-btn-active-color: var(--cskt-foreground);
+  --bs-btn-active-bg: var(--cskt-sunrise);
+  --bs-btn-active-border-color: var(--cskt-sunrise);
+  --bs-btn-disabled-color: rgba(255, 255, 255, 0.5);
+  --bs-btn-disabled-border-color: rgba(255, 255, 255, 0.25);
+}
+
+/* Buttons and form controls */
+.btn-primary {
+  --bs-btn-bg: var(--cskt-teal);
+  --bs-btn-border-color: var(--cskt-teal);
+  --bs-btn-hover-bg: var(--cskt-teal-dark);
+  --bs-btn-hover-border-color: var(--cskt-teal-dark);
+  --bs-btn-active-bg: var(--cskt-teal-dark);
+  --bs-btn-active-border-color: var(--cskt-teal-dark);
+}
+.btn-outline-primary,
+.btn-outline-secondary {
+  --bs-btn-color: var(--cskt-teal);
+  --bs-btn-border-color: var(--cskt-teal);
+  --bs-btn-hover-bg: var(--cskt-teal);
+  --bs-btn-hover-border-color: var(--cskt-teal);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-active-bg: var(--cskt-teal-dark);
+  --bs-btn-active-border-color: var(--cskt-teal-dark);
+  --bs-btn-active-color: #fff;
+}
+.btn-link {
+  --bs-btn-color: var(--cskt-teal);
+  --bs-btn-hover-color: var(--cskt-teal-dark);
+}
+.form-control:focus,
+.form-check-input:focus {
+  border-color: var(--cskt-turquoise);
+  box-shadow: 0 0 0 0.25rem rgba(0, 187, 162, 0.25);
+}
+.form-check-input:checked {
+  background-color: var(--cskt-teal);
+  border-color: var(--cskt-teal);
+}
+
+/* Badges and alerts */
+.text-bg-warning {
+  background-color: var(--cskt-sunrise) !important;
+  color: var(--cskt-foreground) !important;
+}
+.alert-warning {
+  --bs-alert-bg: #fff3dc;
+  --bs-alert-border-color: var(--cskt-sun);
+  --bs-alert-color: #5c3a0a;
+}
+
+/* Table */
+.summary-table.table {
+  --bs-table-bg: transparent;
+  --bs-table-hover-bg: rgba(42, 76, 83, 0.06);
+  --bs-table-active-bg: rgba(42, 76, 83, 0.1);
+}
+.summary-table thead.table-light {
+  --bs-table-bg: var(--cskt-salt-light);
+  --bs-table-color: var(--cskt-teal-dark);
+  --bs-table-border-color: var(--cskt-salt);
+}
+.summary-wrap {
+  background: #fff;
+}
+.detail-row > td {
+  background: var(--cskt-background);
+  border-left: 4px solid var(--cskt-sunrise);
+}
+
+/* Cards / tiles */
+.stat-tile {
+  background: #fff;
+  border: 1px solid var(--cskt-salt);
+}
+.detail-pane {
+  background: #fff;
+}
+.section-title {
+  color: var(--cskt-gold);
+}
+.progress {
+  --bs-progress-bg: var(--cskt-salt-light);
+}
+.flow-table .table-light {
+  --bs-table-bg: var(--cskt-salt-light);
+}
+
+/* Footer */
+.app-footer {
+  background: var(--cskt-teal-dark);
+  color: rgba(255, 255, 255, 0.78);
+  border-top: 0 !important;
+}
