@@ -43,6 +43,8 @@ export interface Reservoir {
   volumeDatasetId: number
   maxAf: number
   minAf: number
+  /** Which limit changes with the season or an operating restriction; tinted in the UI. */
+  seasonalLimit?: 'min' | 'max'
   inflow: FlowTerm[]
   outflow: FlowTerm[]
 }

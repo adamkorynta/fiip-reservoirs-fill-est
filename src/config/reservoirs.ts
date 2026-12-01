@@ -43,6 +43,7 @@ export const RESERVOIRS: Reservoir[] = [
     volumeDatasetId: 832971,
     maxAf: 23467,
     minAf: 2355.1,
+    seasonalLimit: 'min',
     inflow: [
       { key: 'dry-lake', label: 'Dry Lake Cr (70 % of Mission Cr abv Reservoir)', datasetId: 854620, factor: 0.7 },
       { key: 'tabor-feed', label: 'Tabor Feeder bl Twin Lakes', datasetId: 1128 },
@@ -62,6 +63,7 @@ export const RESERVOIRS: Reservoir[] = [
     volumeDatasetId: 833381,
     maxAf: 6736.9,
     minAf: 985,
+    seasonalLimit: 'max',
     inflow: [{ key: 'mission-cr', label: 'Mission Cr abv Reservoir', datasetId: 854620 }],
     outflow: [
       { key: 'blw-a', label: 'Mission Cr bl A Cnl', datasetId: 854298 },

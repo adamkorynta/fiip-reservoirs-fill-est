@@ -31,6 +31,8 @@ const dash = '—'
  */
 const daysClass = (days: number | undefined, balanceKnown: boolean) => (days === undefined ? (balanceKnown ? 'na-hatch' : '') : `alert-${daysAlert(days)}`)
 
+const SEASONAL_TIP = 'Seasonal operating limit: this value changes with the season or an operating restriction.'
+
 const COLUMNS: Column[] = [
   {
     id: 'pct',
@@ -43,8 +45,8 @@ const COLUMNS: Column[] = [
       </>
     ),
   },
-  { id: 'max', label: 'Max Vol (Ac-Ft)', numeric: true, group: 'limit', cell: (r) => fmt(r.reservoir.maxAf, 1) },
-  { id: 'min', label: 'Min Vol (Ac-Ft)', numeric: true, group: 'limit', cell: (r) => fmt(r.reservoir.minAf, 1) },
+  { id: 'max', label: 'Max Vol (Ac-Ft)', numeric: true, group: 'limit', cellClass: (r) => (r.reservoir.seasonalLimit === 'max' ? 'seasonal-limit' : ''), cell: (r) => <span title={r.reservoir.seasonalLimit === 'max' ? SEASONAL_TIP : undefined}>{fmt(r.reservoir.maxAf, 1)}</span> },
+  { id: 'min', label: 'Min Vol (Ac-Ft)', numeric: true, group: 'limit', cellClass: (r) => (r.reservoir.seasonalLimit === 'min' ? 'seasonal-limit' : ''), cell: (r) => <span title={r.reservoir.seasonalLimit === 'min' ? SEASONAL_TIP : undefined}>{fmt(r.reservoir.minAf, 1)}</span> },
   { id: 'current', label: 'Current Vol (Ac-Ft)', numeric: true, cell: (r) => <strong>{fmt(r.volumeAf)}</strong> },
   { id: 'yesterday', label: 'Yesterday Vol (Ac-Ft)', numeric: true, cell: (r) => fmt(r.yesterdayAf) },
   { id: 'change24', label: '24 h Change (Ac-Ft)', numeric: true, cell: (r) => (r.change24hAf === undefined ? dash : signed(r.change24hAf)) },

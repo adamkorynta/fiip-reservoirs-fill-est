@@ -9,6 +9,8 @@ interface Props {
   setOverride: (key: string, value: number | undefined) => void
 }
 
+const SEASONAL_TIP = 'Seasonal operating limit: this value changes with the season or an operating restriction.'
+
 function Stat({ label, value, unit, tone }: { label: string; value: ReactNode; unit?: string; tone?: string }) {
   return (
     <div className="col-6">
@@ -80,9 +82,13 @@ export function ReservoirDetail({ row, setOverride }: Props) {
         <h3 className="section-title">Operating limits</h3>
         <dl className="row small mb-3">
           <dt className="col-6">Max volume</dt>
-          <dd className="col-6 text-end">{fmt(r.maxAf, 1)} Ac-Ft</dd>
+          <dd className={`col-6 text-end ${r.seasonalLimit === 'max' ? 'seasonal-limit' : ''}`} title={r.seasonalLimit === 'max' ? SEASONAL_TIP : undefined}>
+            {fmt(r.maxAf, 1)} Ac-Ft
+          </dd>
           <dt className="col-6">Min volume</dt>
-          <dd className="col-6 text-end">{fmt(r.minAf, 1)} Ac-Ft</dd>
+          <dd className={`col-6 text-end ${r.seasonalLimit === 'min' ? 'seasonal-limit' : ''}`} title={r.seasonalLimit === 'min' ? SEASONAL_TIP : undefined}>
+            {fmt(r.minAf, 1)} Ac-Ft
+          </dd>
           <dt className="col-6">Web Portal station</dt>
           <dd className="col-6 text-end">{r.stationId}</dd>
         </dl>

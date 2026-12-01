@@ -229,3 +229,14 @@ h1, h2, h3, h4, h5, h6, .navbar-brand, .fw-semibold, th {
   .summary-table thead th.th-limit, .summary-table thead th.th-in, .summary-table thead th.th-out,
   .summary-table td.na-hatch { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
+
+/* Limits that change with the season or an operating restriction (Tabor min, Mission max). */
+.summary-table td.seasonal-limit,
+.seasonal-limit {
+  background-color: var(--cskt-limit-tint);
+  box-shadow: inset 0 0 0 1px #b9a3cd;
+  cursor: help;
+}
+@media print {
+  .summary-table td.seasonal-limit { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
