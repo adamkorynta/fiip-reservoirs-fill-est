@@ -13,6 +13,8 @@ interface Column {
   id: string
   label: string
   numeric?: boolean
+  /** Header colour group, as in the source spreadsheet: limits, inflow, outflow. */
+  group?: 'limit' | 'in' | 'out'
   minWidth?: string
   cell: (row: ReservoirRow) => ReactNode
   /** Extra class for the cell, e.g. the spreadsheet's alert fills. */
@@ -21,6 +23,13 @@ interface Column {
 
 const signed = (n: number) => fmtSigned(n)
 const dash = '—'
+
+/**
+ * Fill / drawdown days. When the balance is known but this direction does not apply (e.g. drawdown days
+ * for a reservoir that is filling), the cell is hatched grey like the spreadsheet's negative-days rule.
+ * When inputs are missing the cell is simply blank.
+ */
+const daysClass = (days: number | undefined, balanceKnown: boolean) => (days === undefined ? (balanceKnown ? 'na-hatch' : '') : `alert-${daysAlert(days)}`)
 
 const COLUMNS: Column[] = [
   {
@@ -34,18 +43,18 @@ const COLUMNS: Column[] = [
       </>
     ),
   },
-  { id: 'max', label: 'Max Vol (Ac-Ft)', numeric: true, cell: (r) => fmt(r.reservoir.maxAf, 1) },
-  { id: 'min', label: 'Min Vol (Ac-Ft)', numeric: true, cell: (r) => fmt(r.reservoir.minAf, 1) },
+  { id: 'max', label: 'Max Vol (Ac-Ft)', numeric: true, group: 'limit', cell: (r) => fmt(r.reservoir.maxAf, 1) },
+  { id: 'min', label: 'Min Vol (Ac-Ft)', numeric: true, group: 'limit', cell: (r) => fmt(r.reservoir.minAf, 1) },
   { id: 'current', label: 'Current Vol (Ac-Ft)', numeric: true, cell: (r) => <strong>{fmt(r.volumeAf)}</strong> },
   { id: 'yesterday', label: 'Yesterday Vol (Ac-Ft)', numeric: true, cell: (r) => fmt(r.yesterdayAf) },
   { id: 'change24', label: '24 h Change (Ac-Ft)', numeric: true, cell: (r) => (r.change24hAf === undefined ? dash : signed(r.change24hAf)) },
   { id: 'trend', label: 'Observed Trend', cell: (r) => <TrendBadge row={r} /> },
   { id: 'diffMax', label: 'Diff. from Max', numeric: true, cell: (r) => fmt(r.diffMaxAf) },
   { id: 'diffMin', label: 'Diff. from Min', numeric: true, cell: (r) => fmt(r.diffMinAf) },
-  { id: 'inCfs', label: 'Inflow (cfs)', numeric: true, cell: (r) => fmt(r.inflowCfs, 1) },
-  { id: 'inAf', label: 'Inflow (Ac-Ft/d)', numeric: true, cell: (r) => fmt(r.inflowAfDay) },
-  { id: 'outCfs', label: 'Outflow (cfs)', numeric: true, cell: (r) => fmt(r.outflowCfs, 1) },
-  { id: 'outAf', label: 'Outflow (Ac-Ft/d)', numeric: true, cell: (r) => fmt(r.outflowAfDay) },
+  { id: 'inCfs', label: 'Inflow (cfs)', numeric: true, group: 'in', cell: (r) => fmt(r.inflowCfs, 1) },
+  { id: 'inAf', label: 'Inflow (Ac-Ft/d)', numeric: true, group: 'in', cell: (r) => fmt(r.inflowAfDay) },
+  { id: 'outCfs', label: 'Outflow (cfs)', numeric: true, group: 'out', cell: (r) => fmt(r.outflowCfs, 1) },
+  { id: 'outAf', label: 'Outflow (Ac-Ft/d)', numeric: true, group: 'out', cell: (r) => fmt(r.outflowAfDay) },
   {
     id: 'net',
     label: 'Est. Rate of Change (Ac-Ft/d)',
@@ -53,8 +62,8 @@ const COLUMNS: Column[] = [
     cellClass: (r) => `fw-semibold ${r.netAfDay !== undefined && r.netAfDay > 0 ? 'text-success' : r.netAfDay !== undefined && r.netAfDay < 0 ? 'text-danger' : ''}`,
     cell: (r) => fmtSigned(r.netAfDay),
   },
-  { id: 'fill', label: 'Fill (days)', numeric: true, cellClass: (r) => `alert-${daysAlert(r.fillDays)}`, cell: (r) => fmt(r.fillDays) },
-  { id: 'draw', label: 'Draw Down (days)', numeric: true, cellClass: (r) => `alert-${daysAlert(r.drawdownDays)}`, cell: (r) => fmt(r.drawdownDays) },
+  { id: 'fill', label: 'Fill (days)', numeric: true, cellClass: (r) => daysClass(r.fillDays, r.netAfDay !== undefined), cell: (r) => fmt(r.fillDays) },
+  { id: 'draw', label: 'Draw Down (days)', numeric: true, cellClass: (r) => daysClass(r.drawdownDays, r.netAfDay !== undefined), cell: (r) => fmt(r.drawdownDays) },
 ]
 
 const STORAGE_KEY = 'reservoirs-fill-est:columns:v1'
@@ -151,7 +160,7 @@ export function SummaryTable({ rows, setOverride }: Props) {
             <tr>
               <th>Reservoir</th>
               {cols.map((c) => (
-                <th key={c.id} className={c.numeric ? 'text-end' : undefined} style={c.minWidth ? { minWidth: c.minWidth } : undefined}>
+                <th key={c.id} className={[c.numeric ? 'text-end' : '', c.group ? `th-${c.group}` : ''].join(' ').trim() || undefined} style={c.minWidth ? { minWidth: c.minWidth } : undefined}>
                   {c.label}
                 </th>
               ))}

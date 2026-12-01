@@ -17,7 +17,7 @@ export function FlowTable({ row, dir, setOverride }: Props) {
   const terms = dir === 'in' ? row.inflow : row.outflow
   const total = dir === 'in' ? row.inflowCfs : row.outflowCfs
   return (
-    <table className="table table-sm align-middle mb-0 flow-table">
+    <table className={`table table-sm align-middle mb-0 flow-table ${dir === 'in' ? 'flow-in' : 'flow-out'}`}>
       <thead>
         <tr>
           <th>{dir === 'in' ? 'Inflow' : 'Outflow'}</th>

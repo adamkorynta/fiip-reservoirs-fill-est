@@ -207,3 +207,25 @@ h1, h2, h3, h4, h5, h6, .navbar-brand, .fw-semibold, th {
   border-color: var(--cskt-sunrise);
   background-color: #fff8e8;
 }
+
+/* Column group header colours, following the source spreadsheet: limits purple, inflow blue, outflow pink. */
+:root {
+  --cskt-limit-tint: #e3d6ee;
+  --cskt-inflow-tint: #cfe4ee;
+  --cskt-outflow-tint: #f7cdd5;
+}
+.summary-table thead th.th-limit { background-color: var(--cskt-limit-tint); }
+.summary-table thead th.th-in { background-color: var(--cskt-inflow-tint); }
+.summary-table thead th.th-out { background-color: var(--cskt-outflow-tint); }
+.flow-table.flow-in thead th { background-color: var(--cskt-inflow-tint); }
+.flow-table.flow-out thead th { background-color: var(--cskt-outflow-tint); }
+
+/* "Not applicable" days: grey hatching, like the spreadsheet's negative-days rule. */
+.summary-table td.na-hatch {
+  background-color: #dcdcdc;
+  background-image: repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.22) 0 1px, transparent 1px 5px);
+}
+@media print {
+  .summary-table thead th.th-limit, .summary-table thead th.th-in, .summary-table thead th.th-out,
+  .summary-table td.na-hatch { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
