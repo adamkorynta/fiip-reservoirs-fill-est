@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { fillColor, fmt, fmtSigned, fmtTime, type ReservoirRow } from '../lib/calc.ts'
 import { FillBar } from './FillBar.tsx'
-import { TrendBadge } from './TrendBadge.tsx'
+import { checkMessage, TrendBadge } from './TrendBadge.tsx'
 import { FlowTable } from './FlowTable.tsx'
 
 interface Props {
@@ -75,9 +75,7 @@ export function ReservoirDetail({ row, setOverride }: Props) {
             </ul>
           </div>
         )}
-        {row.trendDisagrees && (
-          <div className="alert alert-warning py-2 small">The observed 24 h direction differs from the estimate. Check the inflow and outflow inputs.</div>
-        )}
+        {row.checkReason && <div className="alert alert-warning py-2 small">{checkMessage(row)}</div>}
 
         <h3 className="section-title">Operating limits</h3>
         <dl className="row small mb-3">

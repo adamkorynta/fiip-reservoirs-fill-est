@@ -7,6 +7,12 @@ const STALE_HOURS = 12
 const MIN_SPAN_H = 20
 /** Daily changes smaller than this (Ac-Ft) count as steady, i.e. gauge noise. */
 const STEADY_AF = 1
+/**
+ * The estimated rate (Ac-Ft/day) and the observed 24 h change (Ac-Ft) are flagged for checking when they
+ * differ by more than this fraction of the larger of the two, but never for less than the floor below.
+ */
+const CHECK_RELATIVE = 0.25
+const CHECK_MIN_AF = 10
 
 /** `missing`: no gauge reading and nothing entered, so the value must be supplied by the user. */
 export type Source = 'override' | 'gauge' | 'missing'
@@ -38,8 +44,11 @@ export interface ReservoirRow {
   change24hAf?: number
   /** Direction actually observed over the last 24 h. */
   observedTrend?: 'filling' | 'drawing' | 'steady'
-  /** True when the observed 24 h direction contradicts the estimated net rate. */
-  trendDisagrees: boolean
+  /**
+   * Why the estimate looks wrong against the gauge: the directions contradict, or the sizes differ by more
+   * than the tolerance. Only evaluated when the water balance is complete and a 24 h change is available.
+   */
+  checkReason?: 'direction' | 'magnitude'
   pctFull?: number
   diffMaxAf?: number
   diffMinAf?: number
@@ -94,6 +103,13 @@ function total(terms: TermValue[]): number | undefined {
   return sum
 }
 
+function checkReason(net: number | undefined, change: number | undefined, trend: ReservoirRow['observedTrend']): ReservoirRow['checkReason'] {
+  if (net === undefined || change === undefined) return undefined
+  if ((trend === 'filling' && net < 0) || (trend === 'drawing' && net > 0)) return 'direction'
+  const tolerance = Math.max(CHECK_MIN_AF, CHECK_RELATIVE * Math.max(Math.abs(net), Math.abs(change)))
+  return Math.abs(net - change) > tolerance ? 'magnitude' : undefined
+}
+
 export function computeRow(r: Reservoir, data: LatestData | null, overrides: Overrides): ReservoirRow {
   const vol = data?.series[r.volumeDatasetId]
   const volumeAf = vol?.last.v
@@ -123,7 +139,7 @@ export function computeRow(r: Reservoir, data: LatestData | null, overrides: Ove
     yesterdayAf,
     change24hAf,
     observedTrend,
-    trendDisagrees: netAfDay !== undefined && ((observedTrend === 'filling' && netAfDay < 0) || (observedTrend === 'drawing' && netAfDay > 0)),
+    checkReason: checkReason(netAfDay, change24hAf, observedTrend),
     pctFull: volumeAf === undefined ? undefined : (volumeAf / r.maxAf) * 100,
     diffMaxAf,
     diffMinAf,
