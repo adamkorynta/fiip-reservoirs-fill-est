@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { RESERVOIRS } from '../config/reservoirs.ts'
 import type { LatestData } from '../types.ts'
+import { loadData } from './aquarius.ts'
 import { computeRow, type Overrides, type ReservoirRow } from './calc.ts'
 
 const STORAGE_KEY = 'reservoirs-fill-est:overrides:v1'
@@ -17,17 +18,33 @@ function loadOverrides(): Overrides {
   return {}
 }
 
-export function useReservoirs() {
+/**
+ * Reservoir rows computed from live AQUARIUS data. `date` is a local YYYY-MM-DD for a past day,
+ * or null for the latest readings. Every change of date re-queries AQUARIUS.
+ */
+export function useReservoirs(date: string | null) {
   const [data, setData] = useState<LatestData | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [loading, setLoading] = useState(true)
   const [overrides, setOverrides] = useState<Overrides>(loadOverrides)
+  const [reloadTick, setReloadTick] = useState(0)
 
   useEffect(() => {
-    fetch(`${import.meta.env.BASE_URL}data/latest.json`)
-      .then((r) => (r.ok ? (r.json() as Promise<LatestData>) : Promise.reject(new Error(`HTTP ${r.status}`))))
-      .then(setData)
-      .catch((e: Error) => setError(`Could not load gauge data (${e.message}). Showing spreadsheet defaults.`))
-  }, [])
+    let cancelled = false
+    setLoading(true)
+    setError(null)
+    loadData(date ?? undefined)
+      .then((d) => !cancelled && setData(d))
+      .catch((e: Error) => {
+        if (cancelled) return
+        setData(null)
+        setError(`Could not load data from AQUARIUS (${e.message}). Showing spreadsheet defaults.`)
+      })
+      .finally(() => !cancelled && setLoading(false))
+    return () => {
+      cancelled = true
+    }
+  }, [date, reloadTick])
 
   useEffect(() => {
     try {
@@ -47,5 +64,14 @@ export function useReservoirs() {
   }, [])
 
   const rows: ReservoirRow[] = useMemo(() => RESERVOIRS.map((r) => computeRow(r, data, overrides)), [data, overrides])
-  return { rows, data, error, setOverride, hasOverrides: Object.keys(overrides).length > 0, clearOverrides: () => setOverrides({}) }
+  return {
+    rows,
+    data,
+    error,
+    loading,
+    refresh: () => setReloadTick((n) => n + 1),
+    setOverride,
+    hasOverrides: Object.keys(overrides).length > 0,
+    clearOverrides: () => setOverrides({}),
+  }
 }

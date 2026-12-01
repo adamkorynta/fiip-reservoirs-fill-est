@@ -3,8 +3,6 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
-  schedule:
-    - cron: '17 * * * *' # hourly refresh of AQUARIUS gauge data
   workflow_dispatch:
 
 permissions:
@@ -29,9 +27,10 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Fetch latest AQUARIUS data
-        run: npm run fetch-data
       - run: npm run build
+        env:
+          # URL of the deployed AQUARIUS proxy worker (repository variable AQUARIUS_API).
+          VITE_AQUARIUS_API: ${{ vars.AQUARIUS_API }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

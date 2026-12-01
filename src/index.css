@@ -29,3 +29,11 @@ main { min-height: 0; }
   .map-layout { grid-template-columns: 1fr; grid-template-rows: 55vh auto; height: auto; }
   .detail-pane { border-left: 0; border-top: 1px solid var(--bs-border-color); }
 }
+
+/* Alert text for fill / drawdown days, using the spreadsheet's 7 and 14 day thresholds. */
+.summary-table td.alert-red { color: #b02a37; font-weight: 700; }
+.summary-table td.alert-yellow { color: #8a6500; font-weight: 700; }
+.column-menu { min-width: 16rem; max-height: 70vh; overflow-y: auto; right: 0; left: auto; }
+
+/* Dim stale numbers while a new date or refresh is loading. */
+main.is-loading { opacity: .45; pointer-events: none; transition: opacity .15s; }

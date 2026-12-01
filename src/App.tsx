@@ -10,7 +10,9 @@ const readView = (): View => (location.hash === '#map' ? 'map' : 'table')
 
 export default function App() {
   const [view, setView] = useState<View>(readView)
-  const { rows, data, error, setOverride, hasOverrides, clearOverrides } = useReservoirs()
+  const [date, setDate] = useState<string | null>(null)
+  const { rows, data, error, loading, refresh, setOverride, hasOverrides, clearOverrides } = useReservoirs(date)
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Denver' }).format(new Date())
 
   useEffect(() => {
     const onHash = () => setView(readView())
@@ -36,10 +38,29 @@ export default function App() {
             </li>
           ))}
         </ul>
-        <div className="small text-body-secondary ms-lg-auto">
-          {data ? <>Gauge data as of {fmtTime(data.generatedAt)}</> : 'Loading gauge data…'}
+        <div className="d-flex flex-wrap align-items-center gap-2 small text-body-secondary ms-lg-auto">
+          <label htmlFor="as-of" className="mb-0">
+            Date
+          </label>
+          <input
+            id="as-of"
+            type="date"
+            className="form-control form-control-sm w-auto"
+            max={today}
+            value={date ?? today}
+            onChange={(e) => setDate(e.target.value && e.target.value < today ? e.target.value : null)}
+          />
+          {date && (
+            <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => setDate(null)}>
+              Latest
+            </button>
+          )}
+          <button type="button" className="btn btn-outline-secondary btn-sm" onClick={refresh} disabled={loading}>
+            Refresh
+          </button>
+          <span>{loading ? 'Loading from AQUARIUS…' : data ? (date ? `Daily values for ${date}` : `Live data as of ${fmtTime(data.generatedAt)}`) : ''}</span>
           {hasOverrides && (
-            <button type="button" className="btn btn-outline-secondary btn-sm ms-2" onClick={clearOverrides}>
+            <button type="button" className="btn btn-outline-secondary btn-sm" onClick={clearOverrides}>
               Reset manual inputs
             </button>
           )}
@@ -48,7 +69,7 @@ export default function App() {
 
       {error && <div className="alert alert-warning rounded-0 mb-0 py-2 small">{error}</div>}
 
-      <main className="flex-grow-1">
+      <main className={`flex-grow-1 ${loading ? 'is-loading' : ''}`} aria-busy={loading}>
         {view === 'table' ? <SummaryTable rows={rows} setOverride={setOverride} /> : <MapView rows={rows} setOverride={setOverride} />}
       </main>
 

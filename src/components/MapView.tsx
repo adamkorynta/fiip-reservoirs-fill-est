@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { CircleMarker, LayersControl, MapContainer, TileLayer, Tooltip } from 'react-leaflet'
-import { fillColor, fmt, type ReservoirRow } from '../lib/calc.ts'
+import { ALERT_COLOR, fillColor, fmt, type ReservoirRow } from '../lib/calc.ts'
 import { ReservoirDetail } from './ReservoirDetail.tsx'
 
 interface Props {
@@ -50,14 +50,13 @@ export function MapView({ rows, setOverride }: Props) {
         </MapContainer>
         <div className="map-legend">
           <div className="fw-semibold small mb-1">% Full</div>
-          {[
-            ['≥ 90', 90],
-            ['60–90', 60],
-            ['30–60', 30],
-            ['< 30', 0],
-          ].map(([label, v]) => (
-            <div key={label} className="small">
-              <span className="dot" style={{ background: fillColor(Number(v)) }} /> {label}
+          {([
+            ['red', '< 10 or > 90'],
+            ['yellow', '10–20 or 80–90'],
+            ['ok', '20–80'],
+          ] as const).map(([alert, label]) => (
+            <div key={alert} className="small">
+              <span className="dot" style={{ background: ALERT_COLOR[alert] }} /> {label}
             </div>
           ))}
         </div>

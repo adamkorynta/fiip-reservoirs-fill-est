@@ -1,7 +1,7 @@
 # Reservoir Fill Estimator
 
 React + TypeScript + Vite + Bootstrap 5 single-page app, converted from `Reservoirs_fill_est_072926_V2.1.xlsx`.
-Reservoir storage and canal/creek flows come from the CSKT AQUARIUS Web Portal
+Reservoir storage and canal/creek flows are read live from the CSKT AQUARIUS Web Portal
 (<https://cskt.aquaticinformatics.net/>). Two views:
 
 - **Table**: the spreadsheet layout (% full, max/min/current volume, inflow/outflow, rate of change, fill/drawdown days) plus a *Yesterday* volume, 24 h change and *Observed Trend* column as a secondary check on the estimate. Click a row for the inflow/outflow breakdown.
@@ -11,15 +11,20 @@ Terms without a gauge (e.g. dam outflow estimates, pumping plant) start at the s
 
 ## How data gets into a static site
 
-The portal sends no CORS headers and requires acknowledging its provisional-data disclaimer (session cookie), so the browser cannot call it from GitHub Pages. Instead `scripts/fetch-data.ts` runs at build time, accepts the disclaimer the way the Accept button does, pulls the last ~24 h of every mapped dataset, and writes `public/data/latest.json`. The GitHub Actions workflow runs it on every push and hourly, then deploys.
+Data is always read live from AQUARIUS (no snapshots, no offline mode). The portal sends no CORS headers and
+requires acknowledging its provisional-data disclaimer, so the browser calls a small Cloudflare Worker
+(`worker/`) that does the disclaimer handshake and forwards chart queries. The **Date** chooser re-queries
+AQUARIUS for that day (volumes = last reading of the day, flows = daily mean; "yesterday" = previous day).
+
+Setup: deploy the worker (see `worker/README.md`), then set the repository variable `AQUARIUS_API` to its URL.
 
 ## Develop
 
 ```sh
 npm install
-npm run fetch-data   # refresh public/data/latest.json
+node worker/dev-server.ts                          # local proxy on :8787
+echo VITE_AQUARIUS_API=http://localhost:8787 > .env.local
 npm run dev
-npm run build
 ```
 
 ## Configure

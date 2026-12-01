@@ -124,9 +124,27 @@ export const fmt = (n: number | undefined, digits = 0) =>
 export const fmtTime = (iso: string | undefined) =>
   iso ? new Date(iso).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—'
 
-export function fillColor(pct: number): string {
-  if (pct >= 90) return '#0d6efd'
-  if (pct >= 60) return '#198754'
-  if (pct >= 30) return '#ffc107'
-  return '#dc3545'
+/**
+ * Alert levels copied from the source spreadsheet's conditional formatting:
+ * % Full is red below 10 or above 90 and yellow for 10-20 and 80-90; fill / drawdown days are
+ * red for 7 days or fewer and yellow for 7-14 days.
+ */
+export type Alert = 'red' | 'yellow' | 'ok'
+
+export const ALERT_COLOR: Record<Alert, string> = { red: '#dc3545', yellow: '#ffc107', ok: '#63c384' }
+
+export function pctAlert(pct: number): Alert {
+  if (pct < 10 || pct > 90) return 'red'
+  if (pct <= 20 || pct >= 80) return 'yellow'
+  return 'ok'
 }
+
+export function daysAlert(days: number | undefined): Alert {
+  if (days === undefined) return 'ok'
+  if (days <= 7) return 'red'
+  if (days <= 14) return 'yellow'
+  return 'ok'
+}
+
+/** Marker / bar colour for a % full value; the "ok" green is the spreadsheet's data-bar colour. */
+export const fillColor = (pct: number) => ALERT_COLOR[pctAlert(pct)]

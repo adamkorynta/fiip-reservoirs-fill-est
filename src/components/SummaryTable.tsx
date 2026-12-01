@@ -1,105 +1,207 @@
-import { Fragment, useState } from 'react'
-import { fmt, type ReservoirRow } from '../lib/calc.ts'
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { daysAlert, fmt, type ReservoirRow } from '../lib/calc.ts'
 import { FillBar } from './FillBar.tsx'
-import { TrendBadge } from './TrendBadge.tsx'
 import { ReservoirDetail } from './ReservoirDetail.tsx'
+import { TrendBadge } from './TrendBadge.tsx'
 
 interface Props {
   rows: ReservoirRow[]
   setOverride: (key: string, value: number | undefined) => void
 }
 
-const signed = (n: number) => `${n > 0 ? '+' : ''}${fmt(n)}`
+interface Column {
+  id: string
+  label: string
+  numeric?: boolean
+  minWidth?: string
+  cell: (row: ReservoirRow) => ReactNode
+  /** Extra class for the cell, e.g. the spreadsheet's alert fills. */
+  cellClass?: (row: ReservoirRow) => string
+}
 
-/** Spreadsheet-style summary; click a row to expand its inflow/outflow breakdown. */
+const signed = (n: number) => `${n > 0 ? '+' : ''}${fmt(n)}`
+const dash = '—'
+
+const COLUMNS: Column[] = [
+  {
+    id: 'pct',
+    label: '% Full',
+    minWidth: '9rem',
+    cell: (r) => (
+      <>
+        <div className="small fw-semibold">{fmt(r.pctFull, 1)}%</div>
+        <FillBar pct={r.pctFull} />
+      </>
+    ),
+  },
+  { id: 'max', label: 'Max Vol (Ac-Ft)', numeric: true, cell: (r) => fmt(r.reservoir.maxAf, 1) },
+  { id: 'min', label: 'Min Vol (Ac-Ft)', numeric: true, cell: (r) => fmt(r.reservoir.minAf, 1) },
+  { id: 'current', label: 'Current Vol (Ac-Ft)', numeric: true, cell: (r) => <strong>{fmt(r.volumeAf)}</strong> },
+  { id: 'yesterday', label: 'Yesterday Vol (Ac-Ft)', numeric: true, cell: (r) => fmt(r.yesterdayAf) },
+  { id: 'change24', label: '24 h Change (Ac-Ft)', numeric: true, cell: (r) => (r.change24hAf === undefined ? dash : signed(r.change24hAf)) },
+  { id: 'trend', label: 'Observed Trend', cell: (r) => <TrendBadge row={r} /> },
+  { id: 'diffMax', label: 'Diff. from Max', numeric: true, cell: (r) => fmt(r.diffMaxAf) },
+  { id: 'diffMin', label: 'Diff. from Min', numeric: true, cell: (r) => fmt(r.diffMinAf) },
+  { id: 'inCfs', label: 'Inflow (cfs)', numeric: true, cell: (r) => fmt(r.inflowCfs, 1) },
+  { id: 'inAf', label: 'Inflow (Ac-Ft/d)', numeric: true, cell: (r) => fmt(r.inflowAfDay) },
+  { id: 'outCfs', label: 'Outflow (cfs)', numeric: true, cell: (r) => fmt(r.outflowCfs, 1) },
+  { id: 'outAf', label: 'Outflow (Ac-Ft/d)', numeric: true, cell: (r) => fmt(r.outflowAfDay) },
+  {
+    id: 'net',
+    label: 'Est. Rate of Change (Ac-Ft/d)',
+    numeric: true,
+    cellClass: (r) => `fw-semibold ${r.netAfDay > 0 ? 'text-success' : r.netAfDay < 0 ? 'text-danger' : ''}`,
+    cell: (r) => signed(r.netAfDay),
+  },
+  { id: 'fill', label: 'Fill (days)', numeric: true, cellClass: (r) => `alert-${daysAlert(r.fillDays)}`, cell: (r) => fmt(r.fillDays) },
+  { id: 'draw', label: 'Draw Down (days)', numeric: true, cellClass: (r) => `alert-${daysAlert(r.drawdownDays)}`, cell: (r) => fmt(r.drawdownDays) },
+]
+
+const STORAGE_KEY = 'reservoirs-fill-est:columns:v1'
+
+function loadVisible(): Set<string> {
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null')
+    if (Array.isArray(saved)) return new Set(saved.filter((x): x is string => COLUMNS.some((c) => c.id === x)))
+  } catch {
+    /* storage unavailable or corrupt: use defaults */
+  }
+  return new Set(COLUMNS.map((c) => c.id))
+}
+
+function ColumnPicker({ visible, onToggle, onAll }: { visible: Set<string>; onToggle: (id: string) => void; onAll: (on: boolean) => void }) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e: MouseEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false)
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  return (
+    <div className="dropdown" ref={ref}>
+      <button type="button" className="btn btn-outline-secondary btn-sm dropdown-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
+        Columns ({visible.size}/{COLUMNS.length})
+      </button>
+      <div className={`dropdown-menu column-menu p-2 ${open ? 'show' : ''}`}>
+        <div className="d-flex gap-3 mb-2">
+          <button type="button" className="btn btn-link btn-sm p-0" onClick={() => onAll(true)}>
+            Show all
+          </button>
+          <button type="button" className="btn btn-link btn-sm p-0" onClick={() => onAll(false)}>
+            Hide all
+          </button>
+        </div>
+        {COLUMNS.map((c) => (
+          <div className="form-check" key={c.id}>
+            <input className="form-check-input" type="checkbox" id={`col-${c.id}`} checked={visible.has(c.id)} onChange={() => onToggle(c.id)} />
+            <label className="form-check-label small" htmlFor={`col-${c.id}`}>
+              {c.label}
+            </label>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/** Spreadsheet-style summary; click a row to expand its inflow/outflow breakdown. Columns can be toggled. */
 export function SummaryTable({ rows, setOverride }: Props) {
   const [open, setOpen] = useState<string | null>(null)
+  const [visible, setVisible] = useState(loadVisible)
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...visible]))
+    } catch {
+      /* ignore */
+    }
+  }, [visible])
+
+  const cols = useMemo(() => COLUMNS.filter((c) => visible.has(c.id)), [visible])
+  const toggle = (id: string) =>
+    setVisible((prev) => {
+      const next = new Set(prev)
+      if (!next.delete(id)) next.add(id)
+      return next
+    })
+
   return (
-    <div className="table-responsive summary-wrap">
-      <table className="table table-hover align-middle summary-table mb-0">
-        <thead className="table-light">
-          <tr>
-            <th>Reservoir</th>
-            <th style={{ minWidth: '9rem' }}>% Full</th>
-            <th className="text-end">Max Vol (Ac-Ft)</th>
-            <th className="text-end">Min Vol (Ac-Ft)</th>
-            <th className="text-end">Current Vol (Ac-Ft)</th>
-            <th className="text-end">Diff. from Max</th>
-            <th className="text-end">Diff. from Min</th>
-            <th className="text-end">Inflow (cfs)</th>
-            <th className="text-end">Inflow (Ac-Ft/d)</th>
-            <th className="text-end">Outflow (cfs)</th>
-            <th className="text-end">Outflow (Ac-Ft/d)</th>
-            <th className="text-end">Est. Rate of Change (Ac-Ft/d)</th>
-            <th className="text-end">Yesterday Vol (Ac-Ft)</th>
-            <th className="text-end">24 h Change (Ac-Ft)</th>
-            <th>Observed Trend</th>
-            <th className="text-end">Fill (days)</th>
-            <th className="text-end">Draw Down (days)</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => {
-            const r = row.reservoir
-            const isOpen = open === r.id
-            return (
-              <Fragment key={r.id}>
-                <tr
-                  role="button"
-                  tabIndex={0}
-                  aria-expanded={isOpen}
-                  className={isOpen ? 'table-active' : undefined}
-                  onClick={() => setOpen(isOpen ? null : r.id)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault()
-                      setOpen(isOpen ? null : r.id)
-                    }
-                  }}
-                >
-                  <th scope="row">
-                    <span className="chev" aria-hidden>
-                      {isOpen ? '▾' : '▸'}
-                    </span>{' '}
-                    {r.name}
-                    {row.volumeStale && <span className="badge text-bg-warning ms-2">Stale</span>}
-                  </th>
-                  <td>
-                    <div className="small fw-semibold">{fmt(row.pctFull, 1)}%</div>
-                    <FillBar pct={row.pctFull} />
-                  </td>
-                  <td className="text-end">{fmt(r.maxAf, 1)}</td>
-                  <td className="text-end">{fmt(r.minAf, 1)}</td>
-                  <td className="text-end fw-semibold">{fmt(row.volumeAf)}</td>
-                  <td className="text-end">{fmt(row.diffMaxAf)}</td>
-                  <td className="text-end">{fmt(row.diffMinAf)}</td>
-                  <td className="text-end">{fmt(row.inflowCfs, 1)}</td>
-                  <td className="text-end">{fmt(row.inflowAfDay)}</td>
-                  <td className="text-end">{fmt(row.outflowCfs, 1)}</td>
-                  <td className="text-end">{fmt(row.outflowAfDay)}</td>
-                  <td className={`text-end fw-semibold ${row.netAfDay > 0 ? 'text-success' : row.netAfDay < 0 ? 'text-danger' : ''}`}>{signed(row.netAfDay)}</td>
-                  <td className="text-end">{fmt(row.yesterdayAf)}</td>
-                  <td className="text-end">{row.change24hAf === undefined ? '—' : signed(row.change24hAf)}</td>
-                  <td>
-                    <TrendBadge row={row} />
-                  </td>
-                  <td className="text-end">{fmt(row.fillDays)}</td>
-                  <td className="text-end">{fmt(row.drawdownDays)}</td>
-                </tr>
-                {isOpen && (
-                  <tr className="detail-row">
-                    <td colSpan={17}>
-                      <div className="p-3">
-                        <ReservoirDetail row={row} setOverride={setOverride} />
-                      </div>
-                    </td>
+    <>
+      <div className="d-flex justify-content-end px-3 py-2 border-bottom">
+        <ColumnPicker visible={visible} onToggle={toggle} onAll={(on) => setVisible(new Set(on ? COLUMNS.map((c) => c.id) : []))} />
+      </div>
+      <div className="table-responsive summary-wrap">
+        <table className="table table-hover align-middle summary-table mb-0">
+          <thead className="table-light">
+            <tr>
+              <th>Reservoir</th>
+              {cols.map((c) => (
+                <th key={c.id} className={c.numeric ? 'text-end' : undefined} style={c.minWidth ? { minWidth: c.minWidth } : undefined}>
+                  {c.label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => {
+              const r = row.reservoir
+              const isOpen = open === r.id
+              const toggleRow = () => setOpen(isOpen ? null : r.id)
+              return (
+                <Fragment key={r.id}>
+                  <tr
+                    role="button"
+                    tabIndex={0}
+                    aria-expanded={isOpen}
+                    className={isOpen ? 'table-active' : undefined}
+                    onClick={toggleRow}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        toggleRow()
+                      }
+                    }}
+                  >
+                    <th scope="row">
+                      <span className="chev" aria-hidden>
+                        {isOpen ? '▾' : '▸'}
+                      </span>{' '}
+                      {r.name}
+                      {row.volumeStale && <span className="badge text-bg-warning ms-2">Stale</span>}
+                    </th>
+                    {cols.map((c) => (
+                      <td key={c.id} className={[c.numeric ? 'text-end' : '', c.cellClass?.(row) ?? ''].join(' ').trim() || undefined}>
+                        {c.cell(row)}
+                      </td>
+                    ))}
                   </tr>
-                )}
-              </Fragment>
-            )
-          })}
-        </tbody>
-      </table>
-    </div>
+                  {isOpen && (
+                    <tr className="detail-row">
+                      <td colSpan={cols.length + 1}>
+                        <div className="p-3">
+                          <ReservoirDetail row={row} setOverride={setOverride} />
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
+    </>
   )
 }

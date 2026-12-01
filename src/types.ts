@@ -12,7 +12,9 @@ export interface SeriesSnapshot {
   first: Point
 }
 
+/** Gauge values for one point in time (live, or a chosen past day). */
 export interface LatestData {
+  /** The moment the values describe: now for live data, the end of the chosen day otherwise. */
   generatedAt: string
   /** Keyed by AQUARIUS dataset IDNumber (as string). */
   series: Record<string, SeriesSnapshot>
