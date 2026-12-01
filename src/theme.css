@@ -161,7 +161,6 @@ h1, h2, h3, h4, h5, h6, .navbar-brand, .fw-semibold, th {
 }
 .detail-row > td {
   background: var(--cskt-background);
-  border-left: 4px solid var(--cskt-sunrise);
 }
 
 /* Cards / tiles */
