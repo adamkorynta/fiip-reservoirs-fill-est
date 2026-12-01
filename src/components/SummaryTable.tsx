@@ -190,7 +190,7 @@ export function SummaryTable({ rows, setOverride }: Props) {
                   {isOpen && (
                     <tr className="detail-row">
                       <td colSpan={cols.length + 1}>
-                        <div className="p-3">
+                        <div className="detail-sticky p-3">
                           <ReservoirDetail row={row} setOverride={setOverride} />
                         </div>
                       </td>
