@@ -32,7 +32,7 @@ export const RESERVOIRS: Reservoir[] = [
     inflow: [{ key: 'placid', label: 'Placid Cnl abv Black Lake', datasetId: 1061 }],
     outflow: [
       { key: 'tabor-feeder', label: 'Tabor Feeder Cnl bl M.Fk Jocko', datasetId: 1096 },
-      { key: 'mf-jocko', label: 'M.Fk Jocko bl Tabor Feeder', datasetId: 1045, note: 'Spreadsheet note: actual 81 cfs; gauge differs from dam release by about 66 %.' },
+      { key: 'mf-jocko', label: 'M.Fk Jocko bl Tabor Feeder', datasetId: 1045, note: 'Actual flow reported as 81 cfs; the gauge differs from the dam release by about 66 %.' },
     ],
     notes: 'Placid Canal inflow/outflow can be split between Upper and Lower Jocko Reservoirs. Gauge difference from dam release is about 66 %.',
   },

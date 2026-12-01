@@ -8,11 +8,27 @@ import { SummaryTable } from './components/SummaryTable.tsx'
 type View = 'table' | 'map'
 const readView = (): View => (location.hash === '#map' ? 'map' : 'table')
 
+const denverToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Denver' }).format(new Date())
+
+/** The chosen day lives in the URL (?date=YYYY-MM-DD) so it survives a refresh and can be shared. */
+function readDate(): string | null {
+  const d = new URLSearchParams(location.search).get('date')
+  const valid = d !== null && /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d)) && d < denverToday()
+  return valid ? d : null
+}
+
 export default function App() {
   const [view, setView] = useState<View>(readView)
-  const [date, setDate] = useState<string | null>(null)
+  const [date, setDate] = useState<string | null>(readDate)
   const { rows, data, error, loading, refresh, setOverride, hasOverrides, clearOverrides } = useReservoirs(date)
-  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Denver' }).format(new Date())
+  const today = denverToday()
+
+  useEffect(() => {
+    const url = new URL(location.href)
+    if (date) url.searchParams.set('date', date)
+    else url.searchParams.delete('date')
+    history.replaceState(null, '', url)
+  }, [date])
 
   useEffect(() => {
     const onHash = () => setView(readView())
