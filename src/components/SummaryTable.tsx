@@ -139,7 +139,10 @@ export function SummaryTable({ rows, setOverride }: Props) {
 
   return (
     <>
-      <div className="d-flex justify-content-end px-3 py-2 border-bottom">
+      <div className="d-flex justify-content-end gap-2 px-3 py-2 border-bottom no-print">
+        <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => window.print()}>
+          Print
+        </button>
         <ColumnPicker visible={visible} onToggle={toggle} onAll={(on) => setVisible(new Set(on ? COLUMNS.map((c) => c.id) : []))} />
       </div>
       <div className="table-responsive summary-wrap">

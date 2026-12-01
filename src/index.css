@@ -46,3 +46,36 @@ main.is-loading { opacity: .45; pointer-events: none; transition: opacity .15s; 
 /* Inflow and outflow tables share the same full column width; long labels wrap. */
 .flow-table { width: 100%; table-layout: fixed; }
 .summary-table .flow-table th, .summary-table .flow-table td { white-space: normal; overflow-wrap: anywhere; }
+
+/* ---------- Print ---------- */
+.print-only { display: none; }
+
+@media print {
+  @page { size: landscape; margin: 10mm; }
+
+  html, body, #root { height: auto; }
+  body { background: #fff; color: #000; font-size: 9pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .app { display: block; min-height: 0; }
+
+  /* Hide interactive chrome; keep the data. */
+  .app-header, .no-print, .chev, .map-legend { display: none !important; }
+  .print-only { display: block; }
+  .print-header { margin-bottom: 6pt; border-bottom: 2pt solid var(--cskt-teal-dark); padding-bottom: 4pt; }
+  .print-header h1 { font-size: 15pt; margin: 0; color: var(--cskt-teal-dark); }
+  .print-header p { margin: 2pt 0 0; font-size: 8.5pt; color: #444; }
+
+  /* Let the table use the page instead of scrolling. */
+  .summary-wrap { overflow: visible !important; background: #fff; }
+  .summary-table { width: 100%; font-size: 7.5pt; }
+  .summary-table th, .summary-table td { white-space: normal !important; padding: 2pt 3pt !important; }
+  .summary-table thead { display: table-header-group; }
+  .summary-table thead th { font-size: 6.5pt; line-height: 1.15; }
+  .summary-table tr { break-inside: avoid; }
+  .summary-table tbody tr { cursor: default; }
+  .summary-table thead.table-light { --bs-table-bg: #e4ecee; }
+  .fill-bar { height: 5pt; }
+  .badge { border: 0.5pt solid #999; }
+
+  .app-footer { background: #fff !important; color: #333 !important; border-top: 0.5pt solid #999 !important; margin-top: 6pt; padding: 4pt 0 !important; font-size: 7pt; }
+  main.is-loading { opacity: 1; }
+}

@@ -86,6 +86,13 @@ export default function App() {
         </div>
       </nav>
 
+      <header className="print-only print-header">
+        <h1>Reservoir Fill Estimator</h1>
+        <p>
+          {data ? (date ? `Daily values for ${date}` : `Live data as of ${fmtTime(data.generatedAt)}`) : 'Data unavailable'} · Printed {new Date().toLocaleString()}
+        </p>
+      </header>
+
       {error && <div className="alert alert-warning rounded-0 mb-0 py-2 small">{error}</div>}
 
       <main className={`flex-grow-1 ${loading ? 'is-loading' : ''}`} aria-busy={loading}>
