@@ -42,7 +42,13 @@ export function MapView({ rows, setOverride }: Props) {
                 <Tooltip direction="top" offset={[0, -8]}>
                   <strong>{r.name}</strong>
                   <br />
-                  {fmt(row.pctFull, 1)}% full
+                  {row.pctFull === undefined ? 'No volume data' : `${fmt(row.pctFull, 1)}% full`}
+                  {row.missing.length > 0 && (
+                    <>
+                      <br />
+                      Incomplete: inputs needed
+                    </>
+                  )}
                 </Tooltip>
               </CircleMarker>
             )

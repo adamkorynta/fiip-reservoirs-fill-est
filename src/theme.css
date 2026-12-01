@@ -17,6 +17,7 @@
   --cskt-gold: #9d601d;
   --cskt-raspberry: #d6455f;
   --cskt-turquoise: #00bba2;
+  --cskt-edge: #a3b6b9; /* borders that must stay visible on tinted backgrounds */
   --cskt-turquoise-deep: #007a69; /* readable text-on-light variant of turquoise */
 
   /* Bootstrap tokens */
@@ -166,7 +167,7 @@ h1, h2, h3, h4, h5, h6, .navbar-brand, .fw-semibold, th {
 /* Cards / tiles */
 .stat-tile {
   background: #fff;
-  border: 1px solid var(--cskt-salt);
+  border: 1px solid var(--cskt-edge);
 }
 .detail-pane {
   background: #fff;
@@ -186,4 +187,23 @@ h1, h2, h3, h4, h5, h6, .navbar-brand, .fw-semibold, th {
   background: var(--cskt-teal-dark);
   color: rgba(255, 255, 255, 0.78);
   border-top: 0 !important;
+}
+
+/* The expanded detail row is content, not a hoverable data row: no hover/active tint over it. */
+.summary-table.table > tbody > tr.detail-row > td,
+.summary-table.table.table-hover > tbody > tr.detail-row:hover > * {
+  --bs-table-bg-state: transparent;
+  --bs-table-bg-type: transparent;
+  box-shadow: none;
+}
+.detail-row .flow-table {
+  --bs-table-bg: #fff;
+  --bs-table-border-color: var(--cskt-edge);
+  border: 1px solid var(--cskt-edge);
+}
+
+/* Inputs the user still has to fill in. */
+.form-control.needs-input {
+  border-color: var(--cskt-sunrise);
+  background-color: #fff8e8;
 }

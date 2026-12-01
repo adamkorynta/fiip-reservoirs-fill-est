@@ -38,7 +38,7 @@ export function useReservoirs(date: string | null) {
       .catch((e: Error) => {
         if (cancelled) return
         setData(null)
-        setError(`Could not load data from AQUARIUS (${e.message}). Showing spreadsheet defaults.`)
+        setError(`Could not load data from AQUARIUS (${e.message}). Gauge values are unavailable.`)
       })
       .finally(() => !cancelled && setLoading(false))
     return () => {

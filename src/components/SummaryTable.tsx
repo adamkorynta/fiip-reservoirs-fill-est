@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { daysAlert, fmt, type ReservoirRow } from '../lib/calc.ts'
+import { daysAlert, fmt, fmtSigned, type ReservoirRow } from '../lib/calc.ts'
 import { FillBar } from './FillBar.tsx'
 import { ReservoirDetail } from './ReservoirDetail.tsx'
 import { TrendBadge } from './TrendBadge.tsx'
@@ -19,7 +19,7 @@ interface Column {
   cellClass?: (row: ReservoirRow) => string
 }
 
-const signed = (n: number) => `${n > 0 ? '+' : ''}${fmt(n)}`
+const signed = (n: number) => fmtSigned(n)
 const dash = '—'
 
 const COLUMNS: Column[] = [
@@ -29,7 +29,7 @@ const COLUMNS: Column[] = [
     minWidth: '9rem',
     cell: (r) => (
       <>
-        <div className="small fw-semibold">{fmt(r.pctFull, 1)}%</div>
+        <div className="small fw-semibold">{r.pctFull === undefined ? dash : `${fmt(r.pctFull, 1)}%`}</div>
         <FillBar pct={r.pctFull} />
       </>
     ),
@@ -50,8 +50,8 @@ const COLUMNS: Column[] = [
     id: 'net',
     label: 'Est. Rate of Change (Ac-Ft/d)',
     numeric: true,
-    cellClass: (r) => `fw-semibold ${r.netAfDay > 0 ? 'text-success' : r.netAfDay < 0 ? 'text-danger' : ''}`,
-    cell: (r) => signed(r.netAfDay),
+    cellClass: (r) => `fw-semibold ${r.netAfDay !== undefined && r.netAfDay > 0 ? 'text-success' : r.netAfDay !== undefined && r.netAfDay < 0 ? 'text-danger' : ''}`,
+    cell: (r) => fmtSigned(r.netAfDay),
   },
   { id: 'fill', label: 'Fill (days)', numeric: true, cellClass: (r) => `alert-${daysAlert(r.fillDays)}`, cell: (r) => fmt(r.fillDays) },
   { id: 'draw', label: 'Draw Down (days)', numeric: true, cellClass: (r) => `alert-${daysAlert(r.drawdownDays)}`, cell: (r) => fmt(r.drawdownDays) },
@@ -180,6 +180,11 @@ export function SummaryTable({ rows, setOverride }: Props) {
                       </span>{' '}
                       {r.name}
                       {row.volumeStale && <span className="badge text-bg-warning ms-2">Stale</span>}
+                      {row.missing.length > 0 && (
+                        <span className="badge text-bg-warning ms-2" title={`Needs: ${row.missing.join('; ')}`}>
+                          Incomplete
+                        </span>
+                      )}
                     </th>
                     {cols.map((c) => (
                       <td key={c.id} className={[c.numeric ? 'text-end' : '', c.cellClass?.(row) ?? ''].join(' ').trim() || undefined}>

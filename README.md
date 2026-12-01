@@ -7,7 +7,7 @@ Reservoir storage and canal/creek flows are read live from the CSKT AQUARIUS Web
 - **Table**: the spreadsheet layout (% full, max/min/current volume, inflow/outflow, rate of change, fill/drawdown days) plus a *Yesterday* volume, 24 h change and *Observed Trend* column as a secondary check on the estimate. Click a row for the inflow/outflow breakdown.
 - **Map**: click a reservoir node to open its detail panel.
 
-Terms without a gauge (e.g. dam outflow estimates, pumping plant) start at the spreadsheet value and can be edited in the UI; edits are stored in your browser only.
+Terms without a gauge (e.g. dam outflow estimates, pumping plant) have no default: they must be entered in the UI and the reservoir is flagged **Incomplete** (its totals, rate of change and fill/drawdown days stay blank) until they are. Entries are stored in your browser only.
 
 ## How data gets into a static site
 

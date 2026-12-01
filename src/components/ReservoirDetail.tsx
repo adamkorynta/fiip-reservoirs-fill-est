@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { fillColor, fmt, fmtTime, type ReservoirRow } from '../lib/calc.ts'
+import { fillColor, fmt, fmtSigned, fmtTime, type ReservoirRow } from '../lib/calc.ts'
 import { FillBar } from './FillBar.tsx'
 import { TrendBadge } from './TrendBadge.tsx'
 import { FlowTable } from './FlowTable.tsx'
@@ -35,13 +35,13 @@ export function ReservoirDetail({ row, setOverride }: Props) {
         <div className="mb-3">
           <div className="d-flex justify-content-between align-items-baseline">
             <span className="fs-2 fw-semibold" style={{ color: fillColor(row.pctFull) }}>
-              {fmt(row.pctFull, 1)}%
+              {row.pctFull === undefined ? '—' : `${fmt(row.pctFull, 1)}%`}
             </span>
             <span className="text-body-secondary small">of {fmt(r.maxAf)} Ac-Ft</span>
           </div>
           <FillBar pct={row.pctFull} />
           <div className="small text-body-secondary mt-1">
-            {row.volumeSource === 'gauge' ? `Gauge reading ${fmtTime(row.volumeTime)}` : 'No gauge data – spreadsheet value'}
+            {row.volumeTime ? `Gauge reading ${fmtTime(row.volumeTime)}` : 'No gauge data available'}
             {row.volumeStale && <span className="badge text-bg-warning ms-2">Stale</span>}
           </div>
         </div>
@@ -62,9 +62,19 @@ export function ReservoirDetail({ row, setOverride }: Props) {
         <div className="row g-2 mb-3">
           <Stat label="Inflow" value={fmt(row.inflowCfs, 1)} unit={`cfs · ${fmt(row.inflowAfDay)} AF/d`} />
           <Stat label="Outflow" value={fmt(row.outflowCfs, 1)} unit={`cfs · ${fmt(row.outflowAfDay)} AF/d`} />
-          <Stat label="Est. rate of change" value={`${net > 0 ? '+' : ''}${fmt(net)}`} unit="AF/day" tone={net > 0 ? 'text-success' : net < 0 ? 'text-danger' : ''} />
-          <Stat label={net < 0 ? 'Drawdown to min' : 'Time to full'} value={net < 0 ? fmt(row.drawdownDays, 0) : fmt(row.fillDays, 0)} unit="days" />
+          <Stat label="Est. rate of change" value={fmtSigned(net)} unit="AF/day" tone={net !== undefined && net > 0 ? 'text-success' : net !== undefined && net < 0 ? 'text-danger' : ''} />
+          <Stat label={net !== undefined && net < 0 ? 'Drawdown to min' : 'Time to full'} value={net !== undefined && net < 0 ? fmt(row.drawdownDays, 0) : fmt(row.fillDays, 0)} unit="days" />
         </div>
+        {row.missing.length > 0 && (
+          <div className="alert alert-warning py-2 small">
+            <strong>Incomplete.</strong> The water balance can't be calculated until these are entered or reported by a gauge:
+            <ul className="mb-0 mt-1 ps-3">
+              {row.missing.map((m) => (
+                <li key={m}>{m}</li>
+              ))}
+            </ul>
+          </div>
+        )}
         {row.trendDisagrees && (
           <div className="alert alert-warning py-2 small">The observed 24 h direction differs from the estimate. Check the inflow and outflow inputs.</div>
         )}

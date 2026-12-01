@@ -30,8 +30,6 @@ export interface FlowTerm {
   factor?: number
   /** +1 adds to the total, -1 subtracts (e.g. Mission DA canal is netted out). */
   sign?: 1 | -1
-  /** Spreadsheet value (cfs) used until the user overrides it or the gauge reports. */
-  defaultCfs: number
   note?: string
 }
 
@@ -46,8 +44,6 @@ export interface Reservoir {
   volumeDatasetId: number
   maxAf: number
   minAf: number
-  /** Volume from the source spreadsheet, shown only if the gauge has no data. */
-  sheetVolumeAf: number
   inflow: FlowTerm[]
   outflow: FlowTerm[]
   notes?: string

@@ -7,7 +7,7 @@ main { min-height: 0; }
 .summary-table thead th { font-size: .78rem; vertical-align: bottom; }
 .summary-table tbody tr[role='button'] { cursor: pointer; }
 .chev { display: inline-block; width: 1em; color: var(--bs-secondary-color); }
-.detail-row > td { background: var(--bs-tertiary-bg); white-space: normal; }
+.detail-row > td { white-space: normal; }
 /* The table can be wider than the screen; keep the expanded detail pinned to the visible width. */
 .summary-wrap { container-type: inline-size; }
 .detail-sticky { position: sticky; left: 0; width: 100cqw; box-sizing: border-box; }
