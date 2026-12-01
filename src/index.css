@@ -79,3 +79,24 @@ main.is-loading { opacity: .45; pointer-events: none; transition: opacity .15s; 
   .app-footer { background: #fff !important; color: #333 !important; border-top: 0.5pt solid #999 !important; margin-top: 6pt; padding: 4pt 0 !important; font-size: 7pt; }
   main.is-loading { opacity: 1; }
 }
+
+/* Print: water-balance detail (inflow/outflow terms) on the pages after the summary table. */
+@media print {
+  .print-details.print-only { display: block; break-before: page; }
+  .print-details h2 { font-size: 12pt; margin: 0 0 6pt; color: var(--cskt-teal-dark); }
+  .pd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6pt 10pt; }
+  .pd-card { break-inside: avoid; border: 0.5pt solid #999; padding: 4pt 5pt; font-size: 7pt; }
+  .pd-card header { display: flex; justify-content: space-between; gap: 6pt; border-bottom: 0.5pt solid #bbb; padding-bottom: 2pt; margin-bottom: 3pt; }
+  .pd-card header strong { font-size: 8.5pt; }
+  .pd-terms { width: 100%; border-collapse: collapse; margin-bottom: 3pt; }
+  .pd-terms th { text-align: left; font-weight: 600; padding: 1pt 2pt; }
+  .pd-terms thead tr { background: #e4ecee; }
+  .pd-terms td { padding: 1pt 2pt; border-bottom: 0.25pt solid #ddd; }
+  .pd-terms th.num, .pd-terms td.num { text-align: right; width: 14%; }
+  .pd-terms th:last-child, .pd-terms td:last-child { width: 22%; }
+  .pd-terms tr.pd-missing td { background: #fff3d6; }
+  .pd-terms tr.pd-total td { font-weight: 700; border-top: 0.5pt solid #888; }
+  .pd-balance { display: flex; flex-wrap: wrap; gap: 2pt 10pt; margin: 2pt 0 0; }
+  .pd-note { margin: 2pt 0 0; font-style: italic; }
+  .pd-terms thead tr, .pd-terms tr.pd-missing td { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

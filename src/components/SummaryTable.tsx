@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { daysAlert, fmt, fmtSigned, type ReservoirRow } from '../lib/calc.ts'
 import { FillBar } from './FillBar.tsx'
+import { PrintDetails } from './PrintDetails.tsx'
 import { ReservoirDetail } from './ReservoirDetail.tsx'
 import { TrendBadge } from './TrendBadge.tsx'
 
@@ -221,6 +222,7 @@ export function SummaryTable({ rows, setOverride }: Props) {
           </tbody>
         </table>
       </div>
+      <PrintDetails rows={rows} />
     </>
   )
 }
