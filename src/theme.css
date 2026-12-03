@@ -242,14 +242,15 @@ h1, h2, h3, h4, h5, h6, .navbar-brand, .fw-semibold, th {
 }
 
 /* Volume sparkline: colour follows the change over the period. */
-.sparkline { display: block; }
-.sparkline.spark-up { stroke: var(--cskt-turquoise-deep); fill: var(--cskt-turquoise-deep); }
-.sparkline.spark-down { stroke: var(--cskt-raspberry); fill: var(--cskt-raspberry); }
-.sparkline.spark-flat { stroke: var(--cskt-salt-dark); fill: var(--cskt-salt-dark); }
+.sparkline { display: block; line-height: 0; }
+.sparkline.spark-up { color: var(--cskt-turquoise-deep); }
+.sparkline.spark-down { color: var(--cskt-raspberry); }
+.sparkline.spark-flat { color: var(--cskt-salt-dark); }
 @media print { .sparkline { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
 
 /* Expanded-row volume chart. */
 .trend-chart { margin-left: 0; margin-right: 0; }
-.trend-line { stroke: var(--cskt-teal); }
-.trend-dot { fill: var(--cskt-teal); }
-.trend-label { font-size: 9px; fill: var(--bs-secondary-color); font-family: inherit; }
+.chart-tooltip { background: #fff; border: 1px solid var(--cskt-edge); border-radius: .5rem; padding: .4rem .6rem; font-size: .78rem; line-height: 1.35; box-shadow: 0 2px 8px rgba(19, 51, 57, .18); color: var(--cskt-foreground); }
+.chart-tooltip-date { color: var(--bs-secondary-color); font-size: .7rem; }
+.chart-tooltip-delta { color: var(--bs-secondary-color); font-size: .7rem; }
+.recharts-wrapper:focus, .recharts-surface:focus { outline: none; }
