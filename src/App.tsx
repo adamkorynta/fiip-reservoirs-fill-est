@@ -8,7 +8,7 @@ import { RdaTable } from './components/RdaTable.tsx'
 import { SummaryTable } from './components/SummaryTable.tsx'
 
 type View = 'table' | 'map' | 'rda'
-const VIEW_LABEL: Record<View, string> = { table: 'Table', map: 'Map', rda: 'RDA' }
+const VIEW_LABEL: Record<View, string> = { table: 'Reservoirs', map: 'Map', rda: 'RDA' }
 const readView = (): View => (location.hash === '#map' ? 'map' : location.hash === '#rda' ? 'rda' : 'table')
 
 const denverToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Denver' }).format(new Date())
