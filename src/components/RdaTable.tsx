@@ -46,7 +46,7 @@ function RdaDetail({ row }: { row: RdaRow }) {
       <section>
         <h3 className="section-title">{row.year} usage</h3>
         <div className="row g-2 mb-2">
-          <Tile label="Annual RDA" value={fmt(row.area.annualAf)} unit="Ac-Ft" />
+          <Tile label={`Annual RDA \u00b7 ${row.area.yearType}`} value={fmt(row.area.annualAf)} unit="Ac-Ft" />
           <Tile label="Used year to date" value={fmt(row.usedAf)} unit="Ac-Ft" />
           <Tile label="Percent used" value={`${fmt(row.pctUsed, 1)}%`} />
           <Tile label={row.remainingAf < 0 ? 'Over RDA by' : 'Remaining'} value={fmt(Math.abs(row.remainingAf))} unit="Ac-Ft" />
@@ -76,6 +76,7 @@ export function RdaTable({ rows, year }: Props) {
         <thead className="table-light">
           <tr>
             <th>RDA area</th>
+            <th>Year type</th>
             <th className="text-end">Annual RDA (Ac-Ft)</th>
             <th className="text-end">Used {year} (Ac-Ft)</th>
             <th style={{ minWidth: '9rem' }}>% Used</th>
@@ -114,6 +115,7 @@ export function RdaTable({ rows, year }: Props) {
                     {row.area.name}
                     {row.noData && <span className="badge text-bg-warning ms-2">No data</span>}
                   </th>
+                  <td>{row.area.yearType}</td>
                   <td className="text-end">{fmt(row.area.annualAf)}</td>
                   <td className="text-end fw-semibold">{fmt(row.usedAf)}</td>
                   <td>
@@ -133,7 +135,7 @@ export function RdaTable({ rows, year }: Props) {
                 </tr>
                 {isOpen && (
                   <tr className="detail-row">
-                    <td colSpan={9}>
+                    <td colSpan={10}>
                       <div className="detail-sticky p-3">
                         <RdaDetail row={row} />
                       </div>

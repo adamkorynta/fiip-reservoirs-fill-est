@@ -63,6 +63,8 @@ export interface RdaArea {
   name: string
   /** Web Portal dataset: daily diversions, Ac-Ft per day. */
   datasetId: number
-  /** Normal-year RDA, Ac-Ft per calendar year. */
+  /** Which year-type `annualAf` is for, as the Web Portal labels it (e.g. "Normal Year"). Can differ by area. */
+  yearType: string
+  /** RDA for that year-type, Ac-Ft per calendar year. */
   annualAf: number
 }

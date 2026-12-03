@@ -43,7 +43,7 @@ function Chart({ row, mode }: BurnProps & { mode: 'up' | 'down' }) {
   const hi = up ? Math.max(area.annualAf, ...values) : Math.max(area.annualAf, ...values)
   return (
     <div className="rda-chart">
-      <h4 className="section-title">{up ? 'Burn-up: used toward the annual RDA' : 'Burn-down: RDA remaining'}</h4>
+      <h4 className="section-title">{up ? `Burn-up: used toward the ${area.yearType.toLowerCase()} RDA` : `Burn-down: ${area.yearType.toLowerCase()} RDA remaining`}</h4>
       <div role="img" aria-label={`${up ? 'Cumulative use' : 'Remaining RDA'} for ${area.name}, ${row.year}`}>
         <ResponsiveContainer width="100%" height={190}>
           <ComposedChart data={chart} margin={{ top: 10, right: 12, bottom: 0, left: 0 }}>
@@ -55,7 +55,7 @@ function Chart({ row, mode }: BurnProps & { mode: 'up' | 'down' }) {
               y={up ? area.annualAf : 0}
               stroke="var(--cskt-raspberry)"
               strokeWidth={1.5}
-              label={{ value: up ? `Annual RDA ${fmt(area.annualAf)}` : 'RDA fully used', position: up ? 'insideTopLeft' : 'insideBottomLeft', fontSize: 10, fill: 'var(--cskt-raspberry)' }}
+              label={{ value: up ? `${area.yearType} RDA ${fmt(area.annualAf)}` : 'RDA fully used', position: up ? 'insideTopLeft' : 'insideBottomLeft', fontSize: 10, fill: 'var(--cskt-raspberry)' }}
             />
             <Line type="monotone" dataKey={up ? 'used' : 'remaining'} stroke="var(--cskt-teal)" strokeWidth={2} dot={false} isAnimationActive={false} connectNulls={false} />
             <Line type="linear" dataKey={up ? 'usedTrend' : 'remainingTrend'} stroke="var(--cskt-gold)" strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} />
