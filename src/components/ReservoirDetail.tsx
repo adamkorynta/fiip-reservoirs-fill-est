@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { fillColor, fmt, fmtSigned, fmtTime, type ReservoirRow } from '../lib/calc.ts'
 import { FillBar } from './FillBar.tsx'
+import { TrendChart } from './TrendChart.tsx'
 import { checkMessage, TrendBadge } from './TrendBadge.tsx'
 import { FlowTable } from './FlowTable.tsx'
 
@@ -57,6 +58,7 @@ export function ReservoirDetail({ row, setOverride }: Props) {
           <Stat label="Room to max" value={fmt(row.diffMaxAf)} unit="Ac-Ft" />
           <Stat label="Above min" value={fmt(row.diffMinAf)} unit="Ac-Ft" />
         </div>
+        <TrendChart points={row.trend} />
       </section>
 
       <section className="detail-col">

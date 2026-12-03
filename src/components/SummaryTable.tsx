@@ -3,6 +3,7 @@ import { daysAlert, fmt, fmtSigned, type ReservoirRow } from '../lib/calc.ts'
 import { FillBar } from './FillBar.tsx'
 import { PrintDetails } from './PrintDetails.tsx'
 import { ReservoirDetail } from './ReservoirDetail.tsx'
+import { Sparkline } from './Sparkline.tsx'
 import { TrendBadge } from './TrendBadge.tsx'
 
 interface Props {
@@ -49,6 +50,7 @@ const COLUMNS: Column[] = [
   { id: 'max', label: 'Max Vol (Ac-Ft)', numeric: true, group: 'limit', cellClass: (r) => (r.reservoir.seasonalLimit === 'max' ? 'seasonal-limit' : ''), cell: (r) => <span title={r.reservoir.seasonalLimit === 'max' ? SEASONAL_TIP : undefined}>{fmt(r.reservoir.maxAf, 1)}</span> },
   { id: 'min', label: 'Min Vol (Ac-Ft)', numeric: true, group: 'limit', cellClass: (r) => (r.reservoir.seasonalLimit === 'min' ? 'seasonal-limit' : ''), cell: (r) => <span title={r.reservoir.seasonalLimit === 'min' ? SEASONAL_TIP : undefined}>{fmt(r.reservoir.minAf, 1)}</span> },
   { id: 'current', label: 'Current Vol (Ac-Ft)', numeric: true, cell: (r) => <strong>{fmt(r.volumeAf)}</strong> },
+  { id: 'spark', label: 'Volume, 14 days', cell: (r) => <Sparkline points={r.trend} /> },
   { id: 'yesterday', label: 'Yesterday Vol (Ac-Ft)', numeric: true, cell: (r) => fmt(r.yesterdayAf) },
   { id: 'change24', label: '24 h Change (Ac-Ft)', numeric: true, cell: (r) => (r.change24hAf === undefined ? dash : signed(r.change24hAf)) },
   { id: 'trend', label: 'Observed Trend', cell: (r) => <TrendBadge row={r} /> },
@@ -69,7 +71,7 @@ const COLUMNS: Column[] = [
   { id: 'draw', label: 'Draw Down (days)', numeric: true, cellClass: (r) => daysClass(r.drawdownDays, r.netAfDay !== undefined), cell: (r) => fmt(r.drawdownDays) },
 ]
 
-const STORAGE_KEY = 'reservoirs-fill-est:columns:v1'
+const STORAGE_KEY = 'reservoirs-fill-est:columns:v2'
 
 function loadVisible(): Set<string> {
   try {

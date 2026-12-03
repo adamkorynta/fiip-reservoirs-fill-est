@@ -18,6 +18,14 @@ export interface LatestData {
   generatedAt: string
   /** Keyed by Web Portal dataset IDNumber (as string). */
   series: Record<string, SeriesSnapshot>
+  /** Keyed by volume dataset IDNumber: one value per day (last reading), oldest first, ending on the data's day. */
+  trends: Record<string, DailyPoint[]>
+}
+
+export interface DailyPoint {
+  /** Local (Denver) date, YYYY-MM-DD. */
+  date: string
+  v: number
 }
 
 /** A single inflow/outflow term of a reservoir water balance. */

@@ -1,10 +1,12 @@
 import { RESERVOIRS } from '../config/reservoirs.ts'
-import type { LatestData, SeriesSnapshot } from '../types.ts'
+import type { DailyPoint, LatestData, SeriesSnapshot } from '../types.ts'
 
 /** Base URL of the CORS proxy in front of the CSKT Web Portal (see worker/). */
 const API = (import.meta.env.VITE_AQUARIUS_API as string | undefined)?.replace(/\/$/, '')
 const DAY_MS = 864e5
 const CONCURRENCY = 6
+/** Days of volume history shown in the sparkline, ending on the data's day. */
+const TREND_DAYS = 14
 
 const denverDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Denver' })
 const isoDay = (ms: number) => new Date(ms).toISOString().slice(0, 10)
@@ -68,6 +70,19 @@ async function dayFor(id: number, isVolume: boolean, date: string): Promise<Seri
   return { unit, last: { t, v: value(today) }, first: y?.length ? lastOf(y) : { t, v: value(today) } }
 }
 
+/** Last reading of each local day for the TREND_DAYS days ending on `endDate` (YYYY-MM-DD). */
+async function trendFor(id: number, endDate: string): Promise<DailyPoint[]> {
+  const noon = Date.parse(`${endDate}T12:00:00Z`)
+  const { points } = await chart(id, { interval: 'Custom', date: isoDay(noon - (TREND_DAYS - 1) * DAY_MS), endDate: isoDay(noon + DAY_MS) })
+  const last = new Map<string, Reading>()
+  for (const p of points) {
+    const d = denverDate.format(new Date(p.t))
+    const cur = last.get(d)
+    if (!cur || p.t > cur.t) last.set(d, p)
+  }
+  return [...last].filter(([d]) => d <= endDate).sort(([a], [b]) => (a < b ? -1 : 1)).map(([date, p]) => ({ date, v: p.v })).slice(-TREND_DAYS)
+}
+
 async function pool<T>(items: number[], work: (id: number) => Promise<T>): Promise<Map<number, T>> {
   const out = new Map<number, T>()
   const queue = [...items]
@@ -91,9 +106,16 @@ async function pool<T>(items: number[], work: (id: number) => Promise<T>): Promi
 export async function loadData(date?: string): Promise<LatestData> {
   if (!API) throw new Error('Web Portal proxy is not configured (VITE_AQUARIUS_API)')
   const { all, volumes } = datasetIds()
-  const results = await pool(all, (id) => (date ? dayFor(id, volumes.has(id), date) : latestFor(id)))
+  const endDay = date ?? denverDate.format(new Date())
+  const [results, trendResults] = await Promise.all([
+    pool(all, (id) => (date ? dayFor(id, volumes.has(id), date) : latestFor(id))),
+    // The sparkline is optional: if its requests fail the rest of the table still loads.
+    pool([...volumes], (id) => trendFor(id, endDay)).catch(() => new Map<number, DailyPoint[]>()),
+  ])
   const series: LatestData['series'] = {}
   for (const [id, snap] of results) if (snap) series[id] = snap
   // Anchor "now" to the chosen day so a past day is never flagged stale for being old.
-  return { generatedAt: date ? `${date}T23:59:59Z` : new Date().toISOString(), series }
+  const trends: LatestData['trends'] = {}
+  for (const [id, pts] of trendResults) if (pts.length) trends[id] = pts
+  return { generatedAt: date ? `${date}T23:59:59Z` : new Date().toISOString(), series, trends }
 }

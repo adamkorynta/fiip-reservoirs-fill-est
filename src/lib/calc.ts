@@ -1,5 +1,5 @@
 import { CFS_DAY_TO_AF } from '../config/reservoirs.ts'
-import type { FlowTerm, LatestData, Reservoir } from '../types.ts'
+import type { DailyPoint, FlowTerm, LatestData, Reservoir } from '../types.ts'
 
 /** Gauge data older than this is flagged stale. */
 const STALE_HOURS = 12
@@ -42,6 +42,8 @@ export interface ReservoirRow {
   yesterdayAf?: number
   /** Net change over the last ~24 h from the volume gauge, if available. */
   change24hAf?: number
+  /** Daily volumes for the sparkline (oldest first), if available. */
+  trend?: DailyPoint[]
   /** Direction actually observed over the last 24 h. */
   observedTrend?: 'filling' | 'drawing' | 'steady'
   /**
@@ -138,6 +140,7 @@ export function computeRow(r: Reservoir, data: LatestData | null, overrides: Ove
     volumeStale: !!vol && !!data && hoursBetween(data.generatedAt, vol.last.t) > STALE_HOURS,
     yesterdayAf,
     change24hAf,
+    trend: data?.trends[r.volumeDatasetId],
     observedTrend,
     checkReason: checkReason(netAfDay, change24hAf, observedTrend),
     pctFull: volumeAf === undefined ? undefined : (volumeAf / r.maxAf) * 100,

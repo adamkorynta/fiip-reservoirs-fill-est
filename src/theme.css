@@ -240,3 +240,16 @@ h1, h2, h3, h4, h5, h6, .navbar-brand, .fw-semibold, th {
 @media print {
   .summary-table td.seasonal-limit { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
+
+/* Volume sparkline: colour follows the change over the period. */
+.sparkline { display: block; }
+.sparkline.spark-up { stroke: var(--cskt-turquoise-deep); fill: var(--cskt-turquoise-deep); }
+.sparkline.spark-down { stroke: var(--cskt-raspberry); fill: var(--cskt-raspberry); }
+.sparkline.spark-flat { stroke: var(--cskt-salt-dark); fill: var(--cskt-salt-dark); }
+@media print { .sparkline { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+
+/* Expanded-row volume chart. */
+.trend-chart { margin-left: 0; margin-right: 0; }
+.trend-line { stroke: var(--cskt-teal); }
+.trend-dot { fill: var(--cskt-teal); }
+.trend-label { font-size: 9px; fill: var(--bs-secondary-color); font-family: inherit; }
