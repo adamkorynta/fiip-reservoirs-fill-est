@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react'
 import { DISCLAIMER } from './config/reservoirs.ts'
 import { fmtTime } from './lib/calc.ts'
+import { useRda } from './lib/useRda.ts'
 import { useReservoirs } from './lib/useReservoirs.ts'
 import { MapView } from './components/MapView.tsx'
+import { RdaTable } from './components/RdaTable.tsx'
 import { SummaryTable } from './components/SummaryTable.tsx'
 
-type View = 'table' | 'map'
-const readView = (): View => (location.hash === '#map' ? 'map' : 'table')
+type View = 'table' | 'map' | 'rda'
+const VIEW_LABEL: Record<View, string> = { table: 'Table', map: 'Map', rda: 'RDA' }
+const readView = (): View => (location.hash === '#map' ? 'map' : location.hash === '#rda' ? 'rda' : 'table')
 
 const denverToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Denver' }).format(new Date())
 
@@ -22,6 +25,10 @@ export default function App() {
   const [date, setDate] = useState<string | null>(readDate)
   const { rows, data, error, loading, refresh, setOverride, hasOverrides, clearOverrides } = useReservoirs(date)
   const today = denverToday()
+  const asOf = date ?? today
+  const [rdaTick, setRdaTick] = useState(0)
+  const rda = useRda(asOf, view === 'rda', rdaTick)
+  const busy = view === 'rda' ? rda.loading : loading
 
   useEffect(() => {
     const url = new URL(location.href)
@@ -49,10 +56,10 @@ export default function App() {
           Reservoir Fill Estimator
         </span>
         <ul className="nav nav-pills">
-          {(['table', 'map'] as const).map((v) => (
+          {(['table', 'map', 'rda'] as const).map((v) => (
             <li className="nav-item" key={v}>
               <button type="button" className={`nav-link ${view === v ? 'active' : ''}`} onClick={() => go(v)}>
-                {v === 'table' ? 'Table' : 'Map'}
+                {VIEW_LABEL[v]}
               </button>
             </li>
           ))}
@@ -74,10 +81,20 @@ export default function App() {
               Latest
             </button>
           )}
-          <button type="button" className="btn btn-outline-secondary btn-sm" onClick={refresh} disabled={loading}>
+          <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => (refresh(), setRdaTick((n) => n + 1))} disabled={busy}>
             Refresh
           </button>
-          <span>{loading ? 'Loading from the Web Portal…' : data ? (date ? `Daily values for ${date}` : `Live data as of ${fmtTime(data.generatedAt)}`) : ''}</span>
+          <span>
+            {busy
+              ? 'Loading from the Web Portal\u2026'
+              : view === 'rda'
+                ? `RDA use ${asOf.slice(0, 4)}, through ${asOf}`
+                : data
+                  ? date
+                    ? `Daily values for ${date}`
+                    : `Live data as of ${fmtTime(data.generatedAt)}`
+                  : ''}
+          </span>
           {hasOverrides && (
             <button type="button" className="btn btn-outline-secondary btn-sm" onClick={clearOverrides}>
               Reset manual inputs
@@ -93,10 +110,19 @@ export default function App() {
         </p>
       </header>
 
-      {error && <div className="alert alert-warning rounded-0 mb-0 py-2 small">{error}</div>}
+      {view === 'rda' ? (
+        <>
+          {rda.error && <div className="alert alert-warning rounded-0 mb-0 py-2 small">{rda.error}</div>}
+          {rda.failed.length > 0 && <div className="alert alert-warning rounded-0 mb-0 py-2 small">Some areas could not be loaded: {rda.failed.join(', ')}.</div>}
+        </>
+      ) : (
+        error && <div className="alert alert-warning rounded-0 mb-0 py-2 small">{error}</div>
+      )}
 
-      <main className={`flex-grow-1 ${loading ? 'is-loading' : ''}`} aria-busy={loading}>
-        {view === 'table' ? <SummaryTable rows={rows} setOverride={setOverride} /> : <MapView rows={rows} setOverride={setOverride} />}
+      <main className={`flex-grow-1 ${busy ? 'is-loading' : ''}`} aria-busy={busy}>
+        {view === 'table' && <SummaryTable rows={rows} setOverride={setOverride} />}
+        {view === 'map' && <MapView rows={rows} setOverride={setOverride} />}
+        {view === 'rda' && <RdaTable rows={rda.rows} year={Number(asOf.slice(0, 4))} />}
       </main>
 
       <footer className="app-footer small px-3 py-2">{DISCLAIMER}</footer>

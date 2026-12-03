@@ -119,3 +119,19 @@ export async function loadData(date?: string): Promise<LatestData> {
   for (const [id, pts] of trendResults) if (pts.length) trends[id] = pts
   return { generatedAt: date ? `${date}T23:59:59Z` : new Date().toISOString(), series, trends }
 }
+
+/** The portal stamps RDA daily values at 00:01 in a fixed UTC-6, so a point's date is its time minus 6 h. */
+const portalDay = (iso: string) => new Date(Date.parse(iso) - 6 * 36e5).toISOString().slice(0, 10)
+
+/** Daily values (one per day, YYYY-MM-DD) for `from` through `to` inclusive, oldest first. */
+export async function loadDailySeries(datasetId: number, from: string, to: string): Promise<DailyPoint[]> {
+  if (!API) throw new Error('Web Portal proxy is not configured (VITE_AQUARIUS_API)')
+  // The portal's end date is exclusive, so ask through the day after.
+  const { points } = await chart(datasetId, { interval: 'Custom', date: from, endDate: isoDay(Date.parse(`${to}T12:00:00Z`) + DAY_MS) })
+  const days = new Map<string, number>()
+  for (const p of points) {
+    const d = portalDay(p.t)
+    if (d >= from && d <= to) days.set(d, p.v)
+  }
+  return [...days].sort(([a], [b]) => (a < b ? -1 : 1)).map(([date, v]) => ({ date, v }))
+}

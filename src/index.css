@@ -100,3 +100,9 @@ main.is-loading { opacity: .45; pointer-events: none; transition: opacity .15s; 
   .pd-note { margin: 2pt 0 0; font-style: italic; }
   .pd-terms thead tr, .pd-terms tr.pd-missing td { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
+
+/* RDA tab: expanded row with usage tiles and the burn-up / burn-down charts side by side. */
+.rda-detail { display: grid; grid-template-columns: minmax(16rem, 22rem) 1fr; gap: 1.5rem; }
+.rda-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 1.25rem; }
+.rda-chart .section-title { margin-bottom: .25rem; }
+@media (max-width: 900px) { .rda-detail { grid-template-columns: 1fr; } }

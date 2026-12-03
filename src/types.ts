@@ -56,3 +56,13 @@ export interface Reservoir {
   inflow: FlowTerm[]
   outflow: FlowTerm[]
 }
+
+/** An RDA administrative area with a daily diversion series and a yearly allocation. */
+export interface RdaArea {
+  id: string
+  name: string
+  /** Web Portal dataset: daily diversions, Ac-Ft per day. */
+  datasetId: number
+  /** Normal-year RDA, Ac-Ft per calendar year. */
+  annualAf: number
+}
