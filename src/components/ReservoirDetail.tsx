@@ -88,8 +88,9 @@ export function ReservoirDetail({ row, setOverride }: Props) {
             {fmt(r.maxAf, 1)} Ac-Ft
           </dd>
           <dt className="col-6">Min volume</dt>
-          <dd className={`col-6 text-end ${r.seasonalLimit === 'min' ? 'seasonal-limit' : ''}`} title={r.seasonalLimit === 'min' ? SEASONAL_TIP : undefined}>
-            {fmt(r.minAf, 1)} Ac-Ft
+          <dd className={`col-6 text-end ${r.seasonalLimit === 'min' ? 'seasonal-limit' : ''}`} title={r.minBasis ?? (r.seasonalLimit === 'min' ? SEASONAL_TIP : undefined)}>
+            <span className={r.minBasis ? 'has-tip' : undefined}>{fmt(r.minAf, 1)} Ac-Ft</span>
+            {r.minBasis && <div className="small text-body-secondary">{r.minBasis}</div>}
           </dd>
           <dt className="col-6">Web Portal station</dt>
           <dd className="col-6 text-end">{r.stationId}</dd>

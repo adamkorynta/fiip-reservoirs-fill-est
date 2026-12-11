@@ -3,13 +3,16 @@ import { DISCLAIMER } from './config/reservoirs.ts'
 import { fmtTime } from './lib/calc.ts'
 import { useRda } from './lib/useRda.ts'
 import { useReservoirs } from './lib/useReservoirs.ts'
+import { DrawdownTable } from './components/DrawdownTable.tsx'
 import { MapView } from './components/MapView.tsx'
+import { RatingTab } from './components/RatingTab.tsx'
 import { RdaTable } from './components/RdaTable.tsx'
 import { SummaryTable } from './components/SummaryTable.tsx'
 
-type View = 'table' | 'map' | 'rda'
-const VIEW_LABEL: Record<View, string> = { table: 'Reservoirs', map: 'Map', rda: 'RDA' }
-const readView = (): View => (location.hash === '#map' ? 'map' : location.hash === '#rda' ? 'rda' : 'table')
+const VIEW_LABEL = { table: 'Reservoirs', map: 'Map', drawdown: 'Drawdown', rating: 'Rating curves', rda: 'RDA' } as const
+type View = keyof typeof VIEW_LABEL
+const VIEWS = Object.keys(VIEW_LABEL) as View[]
+const readView = (): View => VIEWS.find((v) => location.hash === `#${v}`) ?? 'table'
 
 const denverToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Denver' }).format(new Date())
 
@@ -56,7 +59,7 @@ export default function App() {
           Reservoir Fill Estimator
         </span>
         <ul className="nav nav-pills">
-          {(['table', 'map', 'rda'] as const).map((v) => (
+          {VIEWS.map((v) => (
             <li className="nav-item" key={v}>
               <button type="button" className={`nav-link ${view === v ? 'active' : ''}`} onClick={() => go(v)}>
                 {VIEW_LABEL[v]}
@@ -122,6 +125,8 @@ export default function App() {
       <main className={`flex-grow-1 ${busy ? 'is-loading' : ''}`} aria-busy={busy}>
         {view === 'table' && <SummaryTable rows={rows} setOverride={setOverride} />}
         {view === 'map' && <MapView rows={rows} setOverride={setOverride} />}
+        {view === 'drawdown' && <DrawdownTable rows={rows} asOf={asOf} />}
+        {view === 'rating' && <RatingTab />}
         {view === 'rda' && <RdaTable rows={rda.rows} year={Number(asOf.slice(0, 4))} />}
       </main>
 

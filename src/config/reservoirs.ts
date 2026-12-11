@@ -9,7 +9,7 @@ import type { Reservoir } from '../types.ts'
 export const RESERVOIRS: Reservoir[] = [
   {
     id: 'upper-jocko',
-    name: 'Upper Jocko',
+    name: 'Upper Jocko (Black Lake)',
     stationId: '510200',
     lat: 47.20187,
     lon: -113.73211,
@@ -62,7 +62,8 @@ export const RESERVOIRS: Reservoir[] = [
     lon: -114.02404,
     volumeDatasetId: 833381,
     maxAf: 6736.9,
-    minAf: 985,
+    minAf: 985.4,
+    minBasis: 'Compact minimum pool, 3,379.0 ft (CITT capacity table, Oct 2023). The interim minimum, 3,377.0 ft, is 730.4 Ac-Ft.',
     seasonalLimit: 'max',
     inflow: [{ key: 'mission-cr', label: 'Mission Cr abv Reservoir', datasetId: 854620 }],
     outflow: [

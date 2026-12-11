@@ -48,7 +48,10 @@ const COLUMNS: Column[] = [
     ),
   },
   { id: 'max', label: 'Max Vol (Ac-Ft)', numeric: true, group: 'limit', cellClass: (r) => (r.reservoir.seasonalLimit === 'max' ? 'seasonal-limit' : ''), cell: (r) => <span title={r.reservoir.seasonalLimit === 'max' ? SEASONAL_TIP : undefined}>{fmt(r.reservoir.maxAf, 1)}</span> },
-  { id: 'min', label: 'Min Vol (Ac-Ft)', numeric: true, group: 'limit', cellClass: (r) => (r.reservoir.seasonalLimit === 'min' ? 'seasonal-limit' : ''), cell: (r) => <span title={r.reservoir.seasonalLimit === 'min' ? SEASONAL_TIP : undefined}>{fmt(r.reservoir.minAf, 1)}</span> },
+  { id: 'min', label: 'Min Vol (Ac-Ft)', numeric: true, group: 'limit', cellClass: (r) => (r.reservoir.seasonalLimit === 'min' ? 'seasonal-limit' : ''), cell: (r) => {
+      const tip = r.reservoir.minBasis ?? (r.reservoir.seasonalLimit === 'min' ? SEASONAL_TIP : undefined)
+      return <span title={tip} className={r.reservoir.minBasis ? 'has-tip' : undefined}>{fmt(r.reservoir.minAf, 1)}</span>
+    } },
   { id: 'current', label: 'Current Vol (Ac-Ft)', numeric: true, cell: (r) => <strong>{fmt(r.volumeAf)}</strong> },
   { id: 'spark', label: 'Volume, 14 days', cell: (r) => <Sparkline points={r.trend} /> },
   { id: 'yesterday', label: 'Yesterday Vol (Ac-Ft)', numeric: true, cell: (r) => fmt(r.yesterdayAf) },

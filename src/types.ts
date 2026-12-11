@@ -51,6 +51,8 @@ export interface Reservoir {
   volumeDatasetId: number
   maxAf: number
   minAf: number
+  /** Which rule `minAf` comes from, when that needs spelling out; shown as a tooltip on the minimum. */
+  minBasis?: string
   /** Which limit changes with the season or an operating restriction; tinted in the UI. */
   seasonalLimit?: 'min' | 'max'
   inflow: FlowTerm[]

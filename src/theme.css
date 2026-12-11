@@ -254,3 +254,6 @@ h1, h2, h3, h4, h5, h6, .navbar-brand, .fw-semibold, th {
 .chart-tooltip-date { color: var(--bs-secondary-color); font-size: .7rem; }
 .chart-tooltip-delta { color: var(--bs-secondary-color); font-size: .7rem; }
 .recharts-wrapper:focus, .recharts-surface:focus { outline: none; }
+
+/* A value with an explanation in its tooltip. */
+.has-tip { text-decoration: underline dotted; text-underline-offset: 3px; cursor: help; }
