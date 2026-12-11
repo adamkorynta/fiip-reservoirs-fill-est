@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { CFS_DAY_TO_AF } from '../config/reservoirs.ts'
 import { fmt } from '../lib/calc.ts'
-import { evaluate, stepInputName, weirRows, type Calculator, type Step } from '../lib/rating.ts'
+import { evaluate, EXTRAPOLATION_LABEL, INTERPOLATION_LABEL, stepInputName, weirRows, type Calculator, type Extrapolation, type Interpolation, type Step } from '../lib/rating.ts'
 
 const STORAGE_KEY = 'reservoirs-fill-est:rating-curves:v4'
 /** v3 curves had one table with several input and output columns; the first of each becomes a single step. */
@@ -13,7 +13,7 @@ interface Saved {
 }
 
 const newId = () => crypto.randomUUID()
-const newStep = (output: string, patch: Partial<Step> = {}): Step => ({ id: newId(), output, kind: 'table', factor: '', rows: [{ x: '', y: '' }], ...patch })
+const newStep = (output: string, patch: Partial<Step> = {}): Step => ({ id: newId(), output, kind: 'table', factor: '', rows: [{ x: '', y: '' }], interp: 'linear', extrap: 'none', ...patch })
 
 /** Depth over a 20 ft weir to flow (a rating table), then flow to volume per day (a factor). */
 function defaultState(): Saved {
@@ -82,7 +82,11 @@ function fromV3(old: V3 | null): Saved | null {
 
 function load(): Saved {
   const v4 = readJson(STORAGE_KEY) as Saved | null
-  if (isValid(v4)) return withSelection(v4, v4.selectedId)
+  if (isValid(v4)) {
+    // Steps saved before interpolation options existed read linearly and never extend.
+    const steps = (c: Calculator) => c.steps.map((s) => ({ ...s, interp: s.interp in INTERPOLATION_LABEL ? s.interp : 'linear', extrap: s.extrap in EXTRAPOLATION_LABEL ? s.extrap : 'none' }))
+    return withSelection({ ...v4, calculators: v4.calculators.map((c) => ({ ...c, steps: steps(c) })) }, v4.selectedId)
+  }
   return fromV3(readJson(V3_KEY) as V3 | null) ?? defaultState()
 }
 
@@ -207,6 +211,30 @@ export function RatingTab() {
                   <option value="factor">Multiply by a factor</option>
                 </select>
               </label>
+              {s.kind === 'table' && (
+                <>
+                  <label className="small">
+                    Between rows
+                    <select className="form-select form-select-sm" aria-label={`Step ${i + 1} interpolation`} value={s.interp} onChange={(e) => updateStep(s.id, { interp: e.target.value as Interpolation })}>
+                      {(Object.keys(INTERPOLATION_LABEL) as Interpolation[]).map((k) => (
+                        <option key={k} value={k}>
+                          {INTERPOLATION_LABEL[k]}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="small">
+                    Outside the table
+                    <select className="form-select form-select-sm" aria-label={`Step ${i + 1} extrapolation`} value={s.extrap} onChange={(e) => updateStep(s.id, { extrap: e.target.value as Extrapolation })}>
+                      {(Object.keys(EXTRAPOLATION_LABEL) as Extrapolation[]).map((k) => (
+                        <option key={k} value={k}>
+                          {EXTRAPOLATION_LABEL[k]}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </>
+              )}
               <button type="button" className="btn btn-outline-secondary btn-sm ms-auto" aria-label={`Remove step ${i + 1}`} onClick={() => removeStep(s)}>
                 Remove step
               </button>
@@ -285,7 +313,7 @@ export function RatingTab() {
         <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => update({ steps: [...calc.steps, newStep(`Output ${calc.steps.length + 1}`)] })}>
           Add step
         </button>
-        <p className="small text-body-secondary mt-2 mb-0">Each step takes the previous step's output. Tables interpolate between rows and never extrapolate. Saved in this browser.</p>
+        <p className="small text-body-secondary mt-2 mb-0">Each step takes the previous step's output. Power-law methods need positive values and use a straight line where a row is zero or negative. Saved in this browser.</p>
       </section>
     </div>
   )
