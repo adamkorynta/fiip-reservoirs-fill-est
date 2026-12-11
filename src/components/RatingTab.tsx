@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { fmt } from '../lib/calc.ts'
-import { distinctValues, lookupFlow, weirRows, type RatingCurve, type RatingRow, type RatingVariable } from '../lib/rating.ts'
+import { distinctValues, lookup, weirRows, type RatingCurve, type RatingRow, type RatingVariable } from '../lib/rating.ts'
 import { cfsToAfDay } from '../lib/weir.ts'
 
-const STORAGE_KEY = 'reservoirs-fill-est:rating-curves:v2'
-/** v1 curves had a single fixed "depth" column; they are converted on first load. */
-const LEGACY_KEY = 'reservoirs-fill-est:rating-curves:v1'
+const STORAGE_KEY = 'reservoirs-fill-est:rating-curves:v3'
+/** Earlier formats, converted on first load: v1 had one fixed depth column, v2 one fixed flow column. */
+const V2_KEY = 'reservoirs-fill-est:rating-curves:v2'
+const V1_KEY = 'reservoirs-fill-est:rating-curves:v1'
 
 interface Saved {
   curves: RatingCurve[]
@@ -14,29 +15,25 @@ interface Saved {
 
 const newId = () => crypto.randomUUID()
 
+/** Outputs named in cfs also show the equivalent in Ac-Ft per day. */
+const isCfs = (name: string) => /\bcfs\b/i.test(name)
+
 function defaultState(): Saved {
   const id = newId()
-  const variable: RatingVariable = { id: newId(), name: 'Depth over weir (ft)' }
-  return { curves: [{ id, name: '20 ft suppressed weir', variables: [variable], rows: weirRows(variable.id, 20, 0.4, 2.05, 0.05) }], selectedId: id }
+  const input: RatingVariable = { id: newId(), name: 'Depth over weir (ft)' }
+  const output: RatingVariable = { id: newId(), name: 'Flow (cfs)' }
+  return { curves: [{ id, name: '20 ft suppressed weir', variables: [input], outputs: [output], rows: weirRows(input.id, output.id, 20, 0.4, 2.05, 0.05) }], selectedId: id }
 }
 
 const isStrings = (o: unknown): o is Record<string, string> => !!o && typeof o === 'object' && Object.values(o).every((v) => typeof v === 'string')
+const isVariables = (a: unknown): a is RatingVariable[] => Array.isArray(a) && a.length > 0 && a.every((v) => typeof v?.id === 'string' && typeof v?.name === 'string')
 
 function isValid(s: Saved | null): s is Saved {
   return (
     !!s &&
     Array.isArray(s.curves) &&
     s.curves.length > 0 &&
-    s.curves.every(
-      (c) =>
-        typeof c.id === 'string' &&
-        typeof c.name === 'string' &&
-        Array.isArray(c.variables) &&
-        c.variables.length > 0 &&
-        c.variables.every((v) => typeof v.id === 'string' && typeof v.name === 'string') &&
-        Array.isArray(c.rows) &&
-        c.rows.every((r) => typeof r.flow === 'string' && isStrings(r.values)),
-    )
+    s.curves.every((c) => typeof c.id === 'string' && typeof c.name === 'string' && isVariables(c.variables) && isVariables(c.outputs) && Array.isArray(c.rows) && c.rows.every((r) => isStrings(r.values)))
   )
 }
 
@@ -48,26 +45,50 @@ function readJson(key: string): unknown {
   }
 }
 
-function load(): Saved {
-  const v2 = readJson(STORAGE_KEY) as Saved | null
-  if (isValid(v2)) return { ...v2, selectedId: v2.curves.some((c) => c.id === v2.selectedId) ? v2.selectedId : v2.curves[0].id }
-  const v1 = readJson(LEGACY_KEY) as { curves?: { id: string; name: string; rows: { depth: string; flow: string }[] }[]; selectedId?: string } | null
-  if (v1 && Array.isArray(v1.curves) && v1.curves.length > 0) {
-    const converted: Saved = {
-      curves: v1.curves.map((c) => {
-        const variable = { id: newId(), name: 'Depth over weir (ft)' }
-        return { id: c.id, name: c.name, variables: [variable], rows: c.rows.map((r) => ({ values: { [variable.id]: r.depth }, flow: r.flow })) }
-      }),
-      selectedId: v1.selectedId ?? v1.curves[0].id,
-    }
-    if (isValid(converted)) return { ...converted, selectedId: converted.curves.some((c) => c.id === converted.selectedId) ? converted.selectedId : converted.curves[0].id }
+const withSelection = (s: Saved, selectedId: string | undefined): Saved => ({ ...s, selectedId: s.curves.some((c) => c.id === selectedId) ? (selectedId as string) : s.curves[0].id })
+
+interface LegacyCurve {
+  id: string
+  name: string
+  variables?: RatingVariable[]
+  rows: { depth?: string; flow: string; values?: Record<string, string> }[]
+}
+interface LegacySaved {
+  curves?: LegacyCurve[]
+  selectedId?: string
+}
+
+/** v1 rows were { depth, flow } and v2 rows { values, flow }: the flow becomes a "Flow (cfs)" output. */
+function fromLegacy(old: LegacySaved | null): Saved | null {
+  if (!old || !Array.isArray(old.curves) || old.curves.length === 0) return null
+  const converted: Saved = {
+    curves: old.curves.map((c) => {
+      const variables = c.variables ?? [{ id: newId(), name: 'Depth over weir (ft)' }]
+      const output = { id: newId(), name: 'Flow (cfs)' }
+      return {
+        id: c.id,
+        name: c.name,
+        variables,
+        outputs: [output],
+        rows: c.rows.map((r) => ({ values: { ...(r.values ?? { [variables[0].id]: r.depth ?? '' }), [output.id]: r.flow } })),
+      }
+    }),
+    selectedId: old.selectedId ?? old.curves[0].id,
   }
-  return defaultState()
+  return isValid(converted) ? withSelection(converted, converted.selectedId) : null
+}
+
+function load(): Saved {
+  const v3 = readJson(STORAGE_KEY) as Saved | null
+  if (isValid(v3)) return withSelection(v3, v3.selectedId)
+  return fromLegacy(readJson(V2_KEY) as LegacySaved | null) ?? fromLegacy(readJson(V1_KEY) as LegacySaved | null) ?? defaultState()
 }
 
 const hasData = (rows: RatingRow[], variableId: string) => rows.some((r) => (r.values[variableId] ?? '').trim() !== '')
 
-/** Rating curves with user-defined variables: rename, add or remove variables and rows, fill a weir curve, and look up a flow. */
+type Kind = 'variables' | 'outputs'
+
+/** Rating curves with user-defined input and output columns: rename, add or remove them and the rows, fill a weir curve, look up values. */
 export function RatingTab() {
   const [state, setState] = useState<Saved>(load)
   const [inputs, setInputs] = useState<Record<string, string>>({})
@@ -85,41 +106,60 @@ export function RatingTab() {
     }
   }
   const update = (patch: Partial<RatingCurve>) => commit({ ...state, curves: state.curves.map((c) => (c.id === curve.id ? { ...c, ...patch } : c)) })
-  const setRow = (i: number, patch: (r: RatingRow) => RatingRow) => update({ rows: curve.rows.map((r, j) => (j === i ? patch(r) : r)) })
-  const blankRow = (): RatingRow => ({ values: {}, flow: '' })
+  const setValue = (i: number, id: string, value: string) => update({ rows: curve.rows.map((r, j) => (j === i ? { values: { ...r.values, [id]: value } } : r)) })
 
   const addCurve = () => {
     const id = newId()
-    commit({ curves: [...state.curves, { id, name: 'New rating curve', variables: [{ id: newId(), name: 'Depth (ft)' }], rows: [blankRow()] }], selectedId: id })
+    commit({
+      curves: [...state.curves, { id, name: 'New rating curve', variables: [{ id: newId(), name: 'Depth (ft)' }], outputs: [{ id: newId(), name: 'Flow (cfs)' }], rows: [{ values: {} }] }],
+      selectedId: id,
+    })
   }
   const deleteCurve = () => {
     if (state.curves.length < 2 || !confirm(`Delete "${curve.name}"?`)) return
     const curves = state.curves.filter((c) => c.id !== curve.id)
     commit({ curves, selectedId: curves[0].id })
   }
-  const renameVariable = (id: string, name: string) => update({ variables: curve.variables.map((v) => (v.id === id ? { ...v, name } : v)) })
-  const addVariable = () => update({ variables: [...curve.variables, { id: newId(), name: `Variable ${curve.variables.length + 1}` }] })
-  const removeVariable = (v: RatingVariable) => {
-    if (curve.variables.length < 2) return
+  const rename = (kind: Kind, id: string, name: string) => update({ [kind]: curve[kind].map((v) => (v.id === id ? { ...v, name } : v)) })
+  const add = (kind: Kind) => update({ [kind]: [...curve[kind], { id: newId(), name: `${kind === 'variables' ? 'Variable' : 'Output'} ${curve[kind].length + 1}` }] })
+  const remove = (kind: Kind, v: RatingVariable) => {
+    if (curve[kind].length < 2) return
     if (hasData(curve.rows, v.id) && !confirm(`Remove "${v.name}" and its values from every row?`)) return
     update({
-      variables: curve.variables.filter((x) => x.id !== v.id),
-      rows: curve.rows.map((r) => ({ ...r, values: Object.fromEntries(Object.entries(r.values).filter(([k]) => k !== v.id)) })),
+      [kind]: curve[kind].filter((x) => x.id !== v.id),
+      rows: curve.rows.map((r) => ({ values: Object.fromEntries(Object.entries(r.values).filter(([k]) => k !== v.id)) })),
     })
   }
   const generate = () => {
-    const rows = weirRows(primary.id, Number(gen.width), Number(gen.from), Number(gen.to), Number(gen.step))
+    const rows = weirRows(primary.id, curve.outputs[0].id, Number(gen.width), Number(gen.from), Number(gen.to), Number(gen.step))
     if (rows.length === 0) return alert('Enter a positive width and step, and a range with the end at or above the start.')
-    if (curve.rows.some((r) => r.flow || Object.values(r.values).some(Boolean)) && !confirm(`Replace the rows of "${curve.name}" with the generated weir curve?`)) return
+    if (curve.rows.some((r) => Object.values(r.values).some(Boolean)) && !confirm(`Replace the rows of "${curve.name}" with the generated weir curve?`)) return
     update({ rows })
   }
 
-  const result = lookupFlow(curve, inputs)
-  const flow = 'flow' in result ? result.flow : undefined
-  const validRows = curve.rows.filter((r) => Number.isFinite(Number(r.flow)) && r.flow.trim() !== '').length
+  const result = lookup(curve, inputs)
+
+  /** A column header: the name is editable, with a button to remove the column. */
+  const header = (kind: Kind, v: RatingVariable, i: number) => (
+    <th key={v.id} style={{ minWidth: '9rem' }}>
+      <div className="d-flex gap-1">
+        <input className="form-control form-control-sm fw-semibold" aria-label={`${kind === 'variables' ? 'Variable' : 'Output'} ${i + 1} name`} value={v.name} onChange={(e) => rename(kind, v.id, e.target.value)} />
+        <button
+          type="button"
+          className="btn btn-outline-secondary btn-sm"
+          aria-label={`Remove ${v.name || 'column'}`}
+          title={curve[kind].length < 2 ? `A curve needs at least one ${kind === 'variables' ? 'variable' : 'output'}` : 'Remove this column'}
+          disabled={curve[kind].length < 2}
+          onClick={() => remove(kind, v)}
+        >
+          ✕
+        </button>
+      </div>
+    </th>
+  )
 
   return (
-    <div className="p-3" style={{ maxWidth: '60rem' }}>
+    <div className="p-3" style={{ maxWidth: '64rem' }}>
       <div className="d-flex flex-wrap align-items-end gap-2 mb-3">
         <label className="small">
           Rating curve
@@ -144,7 +184,7 @@ export function RatingTab() {
       </div>
 
       <section className="mb-3">
-        <h3 className="section-title">Flow for these values</h3>
+        <h3 className="section-title">Look up values</h3>
         <div className="d-flex flex-wrap align-items-end gap-3">
           {curve.variables.map((v, i) => (
             <label key={v.id} className="small">
@@ -163,19 +203,37 @@ export function RatingTab() {
               )}
             </label>
           ))}
-          <div className="stat-tile">
-            <div className="stat-label">Flow</div>
-            <div className="stat-value">
-              {fmt(flow, 1)} <small>cfs</small> · {fmt(flow === undefined ? undefined : cfsToAfDay(flow), 1)} <small>Ac-Ft/day</small>
-            </div>
-          </div>
+          {curve.outputs.map((o, i) => {
+            const r = 'results' in result ? result.results[i] : undefined
+            return (
+              <div className="stat-tile" key={o.id}>
+                <div className="stat-label">{o.name || '(unnamed)'}</div>
+                <div className="stat-value">
+                  {fmt(r?.value, 2)}
+                  {isCfs(o.name) && (
+                    <>
+                      {' '}
+                      · {fmt(r?.value === undefined ? undefined : cfsToAfDay(r.value), 1)} <small>Ac-Ft/day</small>
+                    </>
+                  )}
+                </div>
+              </div>
+            )
+          })}
         </div>
-        {'problem' in result && Object.values(inputs).some((v) => v !== '') && <p className="small text-warning-emphasis mb-0 mt-1">{result.problem}</p>}
-        {others.length > 0 && <p className="small text-body-secondary mb-0 mt-1">Flow is interpolated along "{primary.name}" among rows whose other values match the ones chosen.</p>}
+        {Object.values(inputs).some((v) => v !== '') &&
+          ('problem' in result ? [result.problem] : [...new Set(result.results.flatMap((r) => (r.problem ? [r.problem] : [])))]).map((p) => (
+            <p key={p} className="small text-warning-emphasis mb-0 mt-1">
+              {p}
+            </p>
+          ))}
+        {others.length > 0 && <p className="small text-body-secondary mb-0 mt-1">Values are interpolated along "{primary.name}" among rows whose other inputs match the ones chosen.</p>}
       </section>
 
       <section className="mb-3">
-        <h3 className="section-title">Fill “{primary.name || 'first variable'}” with a suppressed weir curve</h3>
+        <h3 className="section-title">
+          Fill “{primary.name || 'first variable'}” and “{curve.outputs[0].name || 'first output'}” with a suppressed weir curve
+        </h3>
         <div className="d-flex flex-wrap align-items-end gap-2">
           {(
             [
@@ -194,79 +252,59 @@ export function RatingTab() {
             Fill rows
           </button>
         </div>
-        <p className="small text-body-secondary mb-0 mt-1">Q = 3.33 × width × depth<sup>1.5</sup>. The rows can be edited afterwards.</p>
+        <p className="small text-body-secondary mb-0 mt-1">Q = 3.33 × width × depth<sup>1.5</sup>, in cfs. The rows can be edited afterwards.</p>
       </section>
 
       <section>
-        <h3 className="section-title">Rows ({validRows} with a flow)</h3>
+        <h3 className="section-title">Rows ({curve.rows.length})</h3>
         <div className="table-responsive">
           <table className="table table-sm flow-table mb-2" style={{ minWidth: '28rem' }}>
             <thead>
               <tr>
-                {curve.variables.map((v, i) => (
-                  <th key={v.id} style={{ minWidth: '9rem' }}>
-                    <div className="d-flex gap-1">
-                      <input className="form-control form-control-sm fw-semibold" aria-label={`Variable ${i + 1} name`} value={v.name} onChange={(e) => renameVariable(v.id, e.target.value)} />
-                      <button
-                        type="button"
-                        className="btn btn-outline-secondary btn-sm"
-                        aria-label={`Remove ${v.name || `variable ${i + 1}`}`}
-                        title={curve.variables.length < 2 ? 'A curve needs at least one variable' : 'Remove this variable'}
-                        disabled={curve.variables.length < 2}
-                        onClick={() => removeVariable(v)}
-                      >
-                        ✕
-                      </button>
-                    </div>
-                  </th>
-                ))}
-                <th style={{ minWidth: '7rem' }}>Flow (cfs)</th>
-                <th className="text-end">Ac-Ft/day</th>
+                {curve.variables.map((v, i) => header('variables', v, i))}
+                {curve.outputs.flatMap((o, i) => [header('outputs', o, i), ...(isCfs(o.name) ? [<th key={`${o.id}-af`} className="text-end">Ac-Ft/day</th>] : [])])}
                 <th />
               </tr>
             </thead>
             <tbody>
-              {curve.rows.map((r, i) => {
-                const q = r.flow.trim() === '' ? NaN : Number(r.flow)
-                return (
-                  <tr key={i}>
-                    {curve.variables.map((v) => (
-                      <td key={v.id}>
-                        <input
-                          type="number"
-                          step="any"
-                          className="form-control form-control-sm"
-                          aria-label={`Row ${i + 1} ${v.name}`}
-                          value={r.values[v.id] ?? ''}
-                          onChange={(e) => setRow(i, (row) => ({ ...row, values: { ...row.values, [v.id]: e.target.value } }))}
-                        />
-                      </td>
-                    ))}
-                    <td>
-                      <input type="number" step="any" className="form-control form-control-sm" aria-label={`Row ${i + 1} flow`} value={r.flow} onChange={(e) => setRow(i, (row) => ({ ...row, flow: e.target.value }))} />
-                    </td>
-                    <td className="text-end">{Number.isFinite(q) ? fmt(cfsToAfDay(q), 1) : '—'}</td>
-                    <td className="text-end">
-                      <button type="button" className="btn btn-outline-secondary btn-sm" aria-label={`Delete row ${i + 1}`} onClick={() => update({ rows: curve.rows.filter((_, j) => j !== i) })}>
-                        ✕
-                      </button>
-                    </td>
-                  </tr>
-                )
-              })}
+              {curve.rows.map((r, i) => (
+                <tr key={i}>
+                  {curve.variables.map((v) => cell(v, i, r))}
+                  {curve.outputs.flatMap((o) => {
+                    const q = (r.values[o.id] ?? '').trim() === '' ? NaN : Number(r.values[o.id])
+                    return [cell(o, i, r), ...(isCfs(o.name) ? [<td key={`${o.id}-af`} className="text-end">{Number.isFinite(q) ? fmt(cfsToAfDay(q), 1) : '—'}</td>] : [])]
+                  })}
+                  <td className="text-end">
+                    <button type="button" className="btn btn-outline-secondary btn-sm" aria-label={`Delete row ${i + 1}`} onClick={() => update({ rows: curve.rows.filter((_, j) => j !== i) })}>
+                      ✕
+                    </button>
+                  </td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
-        <div className="d-flex gap-2">
-          <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => update({ rows: [...curve.rows, blankRow()] })}>
+        <div className="d-flex flex-wrap gap-2">
+          <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => update({ rows: [...curve.rows, { values: {} }] })}>
             Add row
           </button>
-          <button type="button" className="btn btn-outline-primary btn-sm" onClick={addVariable}>
+          <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => add('variables')}>
             Add variable
           </button>
+          <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => add('outputs')}>
+            Add output
+          </button>
         </div>
-        <p className="small text-body-secondary mt-2 mb-0">Curves are saved in this browser.</p>
+        <p className="small text-body-secondary mt-2 mb-0">Curves are saved in this browser. An output with "cfs" in its name also gets an Ac-Ft/day column.</p>
       </section>
     </div>
   )
+
+  function cell(v: RatingVariable, i: number, r: RatingRow) {
+    return (
+      <td key={v.id}>
+        <input type="number" step="any" className="form-control form-control-sm" aria-label={`Row ${i + 1} ${v.name}`} value={r.values[v.id] ?? ''} onChange={(e) => setValue(i, v.id, e.target.value)} />
+      </td>
+    )
+  }
 }
